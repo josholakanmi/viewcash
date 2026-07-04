@@ -39,7 +39,7 @@ const FAQS = [
     },
     {
         q: "What content formats are supported?",
-        a: "TikTok videos, Instagram Reels and Feed posts, YouTube Shorts and long-form videos, and X video posts. You can restrict to one or more platforms per campaign.",
+        a: "TikTok videos, Instagram Reels and Feed posts, Facebook Reels and video posts, YouTube Shorts and long-form videos, and X video posts. You can restrict to one or more platforms per campaign.",
     },
     {
         q: "What happens if a creator posts content that breaks guidelines?",
@@ -164,7 +164,7 @@ export default function BrandGuidePage() {
                 <DocH3>Niche targeting</DocH3>
                 <p>Select one or more of ViewPay's 24 creator niches to ensure your campaign is seen by creators whose content naturally reaches your target demographic.</p>
                 <DocH3>Platform targeting</DocH3>
-                <p>Restrict campaigns to specific platforms — TikTok only, Instagram + YouTube, all four, etc. CPM rates are calculated per platform based on market rates.</p>
+                <p>Restrict campaigns to specific platforms — TikTok only, Instagram + YouTube, Facebook + Instagram, all five, etc. CPM rates are calculated per platform based on market rates.</p>
                 <DocH3>State targeting</DocH3>
                 <p>Target creators by state of residence. Useful for local campaigns — FMCG brands targeting Lagos, telecom brands targeting Northern states, or regional events.</p>
                 <DocH3>Audience size filters</DocH3>
@@ -249,7 +249,7 @@ export default function BrandGuidePage() {
                 <h3 className="font-heading text-2xl font-bold text-app mb-2">Ready to launch your first campaign?</h3>
                 <p className="text-app-2 text-sm mb-6">No agency fees. No flat retainers. Pay only for real views.</p>
                 <button
-                    onClick={() => openAuth("welcome")}
+                    onClick={() => openAuth("brand-entry")}
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-accent-app text-on-accent font-bold text-sm hover:bg-accent-app-hover transition-all hover:scale-[1.02] active:scale-[0.97] accent-glow"
                 >
                     Register as a brand <ArrowRight className="h-4 w-4" />

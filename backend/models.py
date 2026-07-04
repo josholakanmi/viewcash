@@ -12,18 +12,22 @@ class CreatorRegistration(BaseModel):
     phone:       str
     dob:         str  # YYYY-MM-DD
     state:       str
-    verifMethod: Literal["bvn", "nin"]
-    bvn:         Optional[str] = None
-    nin:         Optional[str] = None
-    bankName:    str
-    accountNumber: str
-    niche:       str
+    verifMethod:   Optional[Literal["bvn", "nin"]] = None
+    bvn:           Optional[str] = None
+    nin:           Optional[str] = None
+    bankName:      Optional[str] = None
+    accountNumber: Optional[str] = None
+    niche:         Optional[str] = None
     tiktok:      Optional[str] = None
     instagram:   Optional[str] = None
+    facebook:    Optional[str] = None
     youtube:     Optional[str] = None
     twitter:     Optional[str] = None
-    # Social analytics gathered from OAuth — keyed by platform
     social_analytics: Optional[Dict[str, Any]] = None
+    # Auth fields
+    password:       Optional[str] = None   # required for email signup, null for Google
+    auth_method:    Literal["email", "google"] = "email"
+    google_picture: Optional[str] = None
 
     @field_validator("phone")
     @classmethod
@@ -34,8 +38,8 @@ class CreatorRegistration(BaseModel):
 
     @field_validator("accountNumber")
     @classmethod
-    def account_digits(cls, v: str) -> str:
-        if not re.fullmatch(r"\d{10}", v):
+    def account_digits(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and not re.fullmatch(r"\d{10}", v):
             raise ValueError("Account number must be exactly 10 digits")
         return v
 
@@ -52,6 +56,29 @@ class CreatorRegistration(BaseModel):
         if v is not None and not re.fullmatch(r"\d{11}", v):
             raise ValueError("NIN must be exactly 11 digits")
         return v
+
+
+class GoogleLoginRequest(BaseModel):
+    email: EmailStr
+
+
+class SendVerificationRequest(BaseModel):
+    email: EmailStr
+
+
+class VerifyCodeRequest(BaseModel):
+    email: EmailStr
+    code: str
+
+
+class SendPhoneOtpRequest(BaseModel):
+    phone: str
+    email: Optional[EmailStr] = None   # dev-mode fallback: deliver code to email
+
+
+class VerifyPhoneOtpRequest(BaseModel):
+    phone: str
+    code: str
 
 
 class BrandRegistration(BaseModel):
@@ -99,3 +126,8 @@ class VerifyIdentityRequest(BaseModel):
 class CheckBankRequest(BaseModel):
     bankName:      str
     accountNumber: str
+
+
+class StatusUpdateRequest(BaseModel):
+    status: Literal["active", "suspended", "pending"]
+    reason: Optional[str] = None

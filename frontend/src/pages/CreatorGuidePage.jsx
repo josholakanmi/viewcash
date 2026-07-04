@@ -55,7 +55,7 @@ const FAQS = [
     },
     {
         q: "Which platforms are supported?",
-        a: "TikTok, Instagram (Reels and Feed), YouTube (Shorts and long-form), and X (formerly Twitter) videos are all supported. You can link all four accounts to your profile.",
+        a: "TikTok, Instagram (Reels and Feed), Facebook (Reels and video posts), YouTube (Shorts and long-form), and X (formerly Twitter) videos are all supported. You can link all five accounts to your profile.",
     },
     {
         q: "What is CPM and how is my earning calculated?",
@@ -261,7 +261,7 @@ export default function CreatorGuidePage() {
             <DocSection id="maximise" title="Maximising Earnings">
                 <div className="grid sm:grid-cols-2 gap-4 mt-2">
                     {[
-                        { title: "Connect all platforms", body: "Creators with all four platforms linked are matched to 3× more campaigns on average." },
+                        { title: "Connect all platforms", body: "Creators with all five platforms linked are matched to 3× more campaigns on average." },
                         { title: "Post within 24 hours", body: "Early posts in a campaign window accumulate views longer — maximising your verified view count." },
                         { title: "Niche consistency", body: "Campaigns target creators who consistently post in their niche. Stay on-theme to improve match rates." },
                         { title: "High-retention content", body: "Longer average watch time correlates with a higher ratio of verified-to-raw views on most platforms." },
@@ -293,7 +293,7 @@ export default function CreatorGuidePage() {
                 <h3 className="font-heading text-2xl font-bold text-app mb-2">Ready to start earning?</h3>
                 <p className="text-app-2 text-sm mb-6">Sign up in minutes. Zero followers required.</p>
                 <button
-                    onClick={() => openAuth("welcome")}
+                    onClick={() => openAuth("creator-entry")}
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-accent-app text-on-accent font-bold text-sm hover:bg-accent-app-hover transition-all hover:scale-[1.02] active:scale-[0.97] accent-glow"
                 >
                     Create your account <ArrowRight className="h-4 w-4" />

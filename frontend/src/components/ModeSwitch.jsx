@@ -2,14 +2,8 @@ import { motion } from "framer-motion";
 import { Sparkles, Briefcase } from "lucide-react";
 import { useMode } from "../contexts/ModeContext";
 
-const HIDE = { opacity: 0, scale: 0.8 };
-const SHOW = { opacity: 1, scale: 1 };
 const SPRING = { type: "spring", stiffness: 380, damping: 30 };
 
-/**
- * Two-position pill toggle for switching between creator & brand experiences.
- * The active half slides; the icons + labels indicate mode.
- */
 export default function ModeSwitch({ size = "md", className = "" }) {
     const { mode, setMode } = useMode();
 
@@ -20,8 +14,8 @@ export default function ModeSwitch({ size = "md", className = "" }) {
     }[size];
 
     const items = [
-        { id: "creator", label: "I'm a Creator", Icon: Sparkles },
-        { id: "brand", label: "I'm a Brand", Icon: Briefcase },
+        { id: "creator", label: "Creator", Icon: Sparkles, bg: "#ccff00", text: "#03140c", dimBg: "rgba(204,255,0,0.12)", dimText: "#99bf00" },
+        { id: "brand",   label: "Brand",   Icon: Briefcase, bg: "#e85d2f", text: "#ffffff", dimBg: "rgba(232,93,47,0.12)", dimText: "#e85d2f" },
     ];
 
     return (
@@ -39,19 +33,17 @@ export default function ModeSwitch({ size = "md", className = "" }) {
                         onClick={() => setMode(it.id)}
                         data-testid={`mode-switch-${it.id}`}
                         aria-pressed={active}
-                        className={`relative z-10 inline-flex items-center gap-1.5 rounded-full font-bold uppercase tracking-[0.18em] transition-colors ${sizes.btn} ${
-                            active ? "text-on-accent" : "text-app-2 hover:text-app"
-                        }`}
+                        style={{ color: active ? it.text : it.dimText }}
+                        className={`relative z-10 inline-flex items-center gap-1.5 rounded-full font-bold uppercase tracking-[0.18em] transition-colors ${sizes.btn}`}
                     >
-                        {active && (
-                            <motion.span
-                                layoutId="mode-switch-pill"
-                                transition={SPRING}
-                                initial={HIDE}
-                                animate={SHOW}
-                                className="absolute inset-0 -z-10 rounded-full bg-accent-app"
-                            />
-                        )}
+                        <motion.span
+                            className="absolute inset-0 -z-10 rounded-full"
+                            animate={{
+                                background: active ? it.bg : it.dimBg,
+                                opacity: 1,
+                            }}
+                            transition={SPRING}
+                        />
                         <Icon className={sizes.icon} />
                         <span className="whitespace-nowrap">{it.label}</span>
                     </button>

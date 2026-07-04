@@ -163,6 +163,43 @@ export const PLATFORMS = {
             "Account age < 7 days making up > 30% of engagements",
         ],
     },
+
+    facebook: {
+        name: "Facebook",
+        color: "#1877F2",
+        // Meta Graph API v18 (same base as Instagram)
+        // Requires: pages_read_engagement, pages_show_list, read_insights
+        apiVersion:    "v18.0",
+        baseUrl:       "https://graph.facebook.com",
+        // Facebook counts a video view after 3 continuous seconds
+        minWatchSeconds: 3,
+        primaryMetric: "video_views",
+        metrics: {
+            video_views:        { label: "Video Views",        type: "count",    verifiable: true  },
+            unique_viewers:     { label: "Unique Viewers",     type: "count",    verifiable: true  },
+            reach:              { label: "Reach",              type: "count",    verifiable: true  },
+            impressions:        { label: "Impressions",        type: "count",    verifiable: false },
+            avg_watch_time:     { label: "Avg Watch Time",     type: "duration", verifiable: true  },
+            total_watch_time:   { label: "Total Watch Time",   type: "duration", verifiable: false },
+            likes:              { label: "Likes",              type: "count",    verifiable: true  },
+            comments:           { label: "Comments",           type: "count",    verifiable: true  },
+            shares:             { label: "Shares",             type: "count",    verifiable: true  },
+            reactions:          { label: "Reactions",          type: "count",    verifiable: true  },
+            link_clicks:        { label: "Link Clicks",        type: "count",    verifiable: true  },
+            page_visits:        { label: "Page Visits",        type: "count",    verifiable: false },
+            followers_gained:   { label: "Followers Gained",  type: "count",    verifiable: false },
+        },
+        billingMetric: "video_views",
+        engagementFormula: (m) =>
+            ((m.likes + m.comments + m.shares + (m.reactions||0)) / (m.reach || 1)) * 100,
+        fraudSignals: [
+            "Views spike with no proportional reach increase",
+            "Avg watch time < 1s (bots trigger the view event then leave)",
+            "Reach > unique_viewers by 5x+ (bot replay loops)",
+            "All reactions within 2 minutes of posting",
+            "Comment velocity > 30/min from accounts < 14 days old",
+        ],
+    },
 };
 
 // ── Minimum watch-time labels for UI ──────────────────────────────────────────
@@ -171,6 +208,7 @@ export const PLATFORM_MIN_WATCH_LABELS = {
     youtube:   "30 seconds (or full video if under 30s)",
     tiktok:    "Full video play-through",
     twitter:   "2 seconds at ≥50% visibility",
+    facebook:  "3 continuous seconds on a video or Reel",
 };
 
 // ── Normalization: convert raw platform metrics to ViewPay standard ───────────

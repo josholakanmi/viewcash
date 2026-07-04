@@ -9,7 +9,7 @@ import {
     UserCheck, UserX, Flag, Download, RefreshCw,
     FileText, Activity, Search, TrendingUp, Wallet,
     CreditCard, Send, ClipboardList, ArrowUpRight,
-    Music, Instagram, Youtube, Twitter, Info,
+    Music, Instagram, Youtube, Twitter, Facebook, Info,
     ChevronDown, Plus, Trash2, Lock, Unlock, Shield,
     FileSearch, DollarSign, Receipt, Key, UserPlus, Edit,
 } from "lucide-react";
@@ -20,60 +20,16 @@ import { useAdminAuth, ALL_PERMISSIONS, ROLE_TEMPLATES, PERMISSION_GROUPS } from
 // Mock platform data
 // ─────────────────────────────────────────────
 
-const MOCK_CREATORS = [
-    { id:"c1", name:"Ayo Emmanuel",    email:"ayo@example.com",    phone:"+234 800 000 0001", niche:"Entertainment", state:"Lagos", status:"active",    nin_hash:"a3f8…c2d1", bank:"Access Bank", account:"****6789", socials:{tiktok:{username:"@ayoemma",followers:45200},instagram:{username:"@ayo_emma",followers:32100}},    campaigns:3, earnings:145000, joined:"2026-04-10", age_verified:true },
-    { id:"c2", name:"Chisom Okafor",   email:"chisom@example.com", phone:"+234 800 000 0002", niche:"Beauty",        state:"Abuja", status:"pending",   nin_hash:"b7e2…f4a0", bank:"GTBank",       account:"****3210", socials:{instagram:{username:"@chisom_beauty",followers:8900}},                                               campaigns:0, earnings:0,      joined:"2026-05-20", age_verified:true },
-    { id:"c3", name:"Emeka Nwachukwu", email:"emeka@example.com",  phone:"+234 800 000 0003", niche:"Tech",          state:"Lagos", status:"pending",   nin_hash:"c9d1…e3b7", bank:"Zenith Bank",  account:"****9876", socials:{youtube:{username:"@emeka_tech",followers:12400},twitter:{username:"@emeka_tech",followers:5600}},  campaigns:0, earnings:0,      joined:"2026-05-22", age_verified:true },
-    { id:"c4", name:"Funmi Adeyemi",   email:"funmi@example.com",  phone:"+234 800 000 0004", niche:"Fashion",       state:"Lagos", status:"active",    nin_hash:"d4c8…a1e2", bank:"First Bank",   account:"****4455", socials:{tiktok:{username:"@funmi_style",followers:89300},instagram:{username:"@funmi_style",followers:67200}}, campaigns:7, earnings:482000, joined:"2026-03-15", age_verified:true },
-    { id:"c5", name:"Ibrahim Musa",    email:"ibrahim@example.com",phone:"+234 800 000 0005", niche:"Sports",        state:"Kano",  status:"suspended", nin_hash:"e6f0…b9c4", bank:"UBA",          account:"****9900", socials:{tiktok:{username:"@ibrahim_sports",followers:22100}},                                               campaigns:2, earnings:0,      joined:"2026-04-02", age_verified:true, suspend_reason:"Confirmed view inflation — bot traffic detected" },
-];
-const MOCK_BRANDS = [
-    { id:"b1", name:"Lagosmart Foods",     industry:"Food & Beverage", contact:"Tunde Bakare", email:"tunde@lagosmart.com",   rc:"RC-1234567", tin:"TIN-0011223", status:"active",  campaigns:2, total_spend:850000,  joined:"2026-04-05" },
-    { id:"b2", name:"NaijaGlow Cosmetics", industry:"Beauty",          contact:"Adaeze Obi",   email:"adaeze@naijaglow.com",  rc:"RC-7654321", tin:"TIN-9988776", status:"pending", campaigns:0, total_spend:0,       joined:"2026-05-23" },
-    { id:"b3", name:"TechHub Nigeria",     industry:"Technology",      contact:"Seun Adeleke", email:"seun@techhub.ng",       rc:"RC-1122334", tin:"TIN-4455667", status:"active",  campaigns:1, total_spend:300000,  joined:"2026-04-20" },
-];
-const MOCK_CAMPAIGNS = [
-    { id:"camp1", brand:"Lagosmart Foods",     brief:"Promote our Jollof rice seasoning cube — energetic and fun tone.", status:"active",         budget:500000, cpm:2500, verified_views:148200, raw_views:187600, platforms:["tiktok","instagram"], niches:["Food & Lifestyle","Entertainment"], creators:8, started:"2026-05-10", ends:"2026-05-24", arcon_compliant:true },
-    { id:"camp2", brand:"TechHub Nigeria",     brief:"Showcase our coding bootcamp — target students and young professionals.", status:"completed",  budget:300000, cpm:2000, verified_views:122400, raw_views:148900, platforms:["youtube","twitter"],   niches:["Tech"],               creators:5, started:"2026-04-25", ends:"2026-05-09", arcon_compliant:true },
-    { id:"camp3", brand:"Lagosmart Foods",     brief:"Ramadan special — halal product line. Warm, reverent tone.",            status:"pending_review", budget:350000, cpm:2200, verified_views:0, raw_views:0, platforms:["tiktok","instagram"], niches:["Food & Lifestyle"], creators:0, started:null, ends:null, arcon_compliant:null },
-    { id:"camp4", brand:"NaijaGlow Cosmetics", brief:"Launch campaign for new skin-toning serum. Show before/after.",         status:"pending_review", budget:250000, cpm:1800, verified_views:0, raw_views:0, platforms:["instagram","tiktok"], niches:["Beauty"],            creators:0, started:null, ends:null, arcon_compliant:null },
-];
-const MOCK_DISPUTES = [
-    { id:"d1", type:"creator_payment", party:"Funmi Adeyemi",   campaign:"Lagosmart Foods — Jollof Rice",  amount:18500, status:"open",         opened:"2026-05-21", days_open:5,  reason:"Verified view count differs by 22% from TikTok platform count.", resolved:null, outcome:null },
-    { id:"d2", type:"brand_refund",    party:"TechHub Nigeria",  campaign:"TechHub — Coding Bootcamp",      amount:45000, status:"acknowledged", opened:"2026-05-15", days_open:11, reason:"Platform malfunction — tracking failed for 3 hours during peak.", resolved:null, outcome:null },
-    { id:"d3", type:"creator_payment", party:"Ayo Emmanuel",     campaign:"Lagosmart Foods — Jollof Rice",  amount:12000, status:"resolved",     opened:"2026-05-18", days_open:4,  reason:"Payout not received within 5 business days.", resolved:"2026-05-22", outcome:"upheld" },
-];
-const MOCK_PAYOUTS = [
-    { id:"p1", creator:"Funmi Adeyemi", bank:"First Bank",  account:"****4455", amount:124650, campaign:"Lagosmart Foods — Jollof Rice", status:"pending",   due:"2026-05-25" },
-    { id:"p2", creator:"Ayo Emmanuel",  bank:"Access Bank", account:"****6789", amount:38250,  campaign:"Lagosmart Foods — Jollof Rice", status:"pending",   due:"2026-05-25" },
-    { id:"p3", creator:"Funmi Adeyemi", bank:"First Bank",  account:"****4455", amount:95000,  campaign:"TechHub — Coding Bootcamp",    status:"processed", due:"2026-05-10", processed:"2026-05-09" },
-    { id:"p4", creator:"Ayo Emmanuel",  bank:"Access Bank", account:"****6789", amount:54000,  campaign:"TechHub — Coding Bootcamp",    status:"failed",    due:"2026-05-10", fail_reason:"Invalid account number — bank rejected" },
-];
-const MOCK_FRAUD_FLAGS = [
-    { id:"f1", creator:"Ibrahim Musa",    signal:"Velocity anomaly — 45,000 views in 2 hours from 3 IP addresses in same subnet",  campaign:"Sports Energy Drink Campaign", confidence:97, status:"confirmed",    action:"Account suspended, billing reversed" },
-    { id:"f2", creator:"Emeka Nwachukwu", signal:"IP clustering — 78% of views from same /24 subnet; low watch-time variance",      campaign:"TechHub — Coding Bootcamp",    confidence:61, status:"under_review", action:null },
-];
-const MOCK_NDPA_REQUESTS = [
-    { id:"r1", type:"access",      user:"Chisom Okafor", email:"chisom@example.com",  submitted:"2026-05-22", status:"pending",   due:"2026-06-21", notes:"Requesting full data export" },
-    { id:"r2", type:"erasure",     user:"Ibrahim Musa",  email:"ibrahim@example.com", submitted:"2026-05-24", status:"pending",   due:"2026-06-23", notes:"Account closure — requests full deletion" },
-    { id:"r3", type:"portability", user:"Ayo Emmanuel",  email:"ayo@example.com",     submitted:"2026-04-30", status:"completed", due:"2026-05-30", notes:"Data exported and emailed" },
-];
-const MOCK_TRANSACTIONS = [
-    { id:"t1", type:"campaign_charge", party:"Lagosmart Foods", amount:370500, fee:55500, campaign:"Jollof Rice — verified views", date:"2026-05-24", status:"settled" },
-    { id:"t2", type:"payout",          party:"Funmi Adeyemi",   amount:124650, fee:0,     campaign:"Jollof Rice payout",          date:"2026-05-25", status:"pending" },
-    { id:"t3", type:"payout",          party:"Ayo Emmanuel",    amount:38250,  fee:0,     campaign:"Jollof Rice payout",          date:"2026-05-25", status:"pending" },
-    { id:"t4", type:"refund",          party:"TechHub Nigeria", amount:45000,  fee:0,     campaign:"Unused budget return",         date:"2026-05-12", status:"settled" },
-    { id:"t5", type:"campaign_charge", party:"TechHub Nigeria", amount:244800, fee:36720, campaign:"Bootcamp — verified views",   date:"2026-05-09", status:"settled" },
-];
-const MOCK_AUDIT_LOG = [
-    { id:"a1", admin:"admin@viewpayafrica.com", action:"Suspended creator account",         target:"Ibrahim Musa",              time:"2026-05-24 14:32", reason:"Confirmed view inflation" },
-    { id:"a2", admin:"admin@viewpayafrica.com", action:"Approved campaign brief",           target:"Lagosmart — Ramadan (DRAFT)",time:"2026-05-22 09:15", reason:"ARCON compliant, budget verified" },
-    { id:"a3", admin:"admin@viewpayafrica.com", action:"Issued campaign credit",            target:"TechHub Nigeria",           time:"2026-05-17 11:00", reason:"Platform malfunction — 3hr tracking gap" },
-    { id:"a4", admin:"admin@viewpayafrica.com", action:"Accessed creator personal data",   target:"Ibrahim Musa",              time:"2026-05-24 14:30", reason:"Fraud investigation" },
-    { id:"a5", admin:"admin@viewpayafrica.com", action:"Resolved creator payment dispute", target:"Dispute #d3",               time:"2026-05-22 16:44", reason:"Upheld — payout delay confirmed" },
-];
+const MOCK_CREATORS      = [];
+const MOCK_BRANDS        = [];
+const MOCK_CAMPAIGNS     = [];
+const MOCK_DISPUTES      = [];
+const MOCK_PAYOUTS       = [];
+const MOCK_FRAUD_FLAGS   = [];
+const MOCK_NDPA_REQUESTS = [];
+const MOCK_TRANSACTIONS  = [];
 
-const PLATFORM_ICONS = { tiktok: Music, instagram: Instagram, youtube: Youtube, twitter: Twitter };
+const PLATFORM_ICONS = { tiktok: Music, instagram: Instagram, facebook: Facebook, youtube: Youtube, twitter: Twitter };
 
 // ─────────────────────────────────────────────
 // Shared helpers
@@ -368,9 +324,9 @@ function AdminFormModal({ existing, onClose, onSave }) {
 // ─────────────────────────────────────────────
 // Section: Overview
 // ─────────────────────────────────────────────
-function OverviewSection({ onNav }) {
-    const pendingC = MOCK_CREATORS.filter(c => c.status === "pending").length;
-    const pendingB = MOCK_BRANDS.filter(b => b.status === "pending").length;
+function OverviewSection({ onNav, creators, brands }) {
+    const pendingC = creators.filter(c => c.status === "pending").length;
+    const pendingB = brands.filter(b => b.status === "pending").length;
     const openD    = MOCK_DISPUTES.filter(d => d.status === "open").length;
     const pendingP = MOCK_PAYOUTS.filter(p => p.status === "pending");
     const fraudOpen = MOCK_FRAUD_FLAGS.filter(f => f.status === "under_review").length;
@@ -388,8 +344,8 @@ function OverviewSection({ onNav }) {
                 </div>
             )}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <KpiTile label="Total Creators"   value={MOCK_CREATORS.length}  sub={`${MOCK_CREATORS.filter(c=>c.status==="active").length} active`} Icon={Users} />
-                <KpiTile label="Total Brands"     value={MOCK_BRANDS.length}    sub={`${MOCK_BRANDS.filter(b=>b.status==="active").length} active`}   Icon={Building2} />
+                <KpiTile label="Total Creators"   value={creators.length}  sub={`${creators.filter(c=>c.status==="active").length} active`} Icon={Users} />
+                <KpiTile label="Total Brands"     value={brands.length}    sub={`${brands.filter(b=>b.status==="active").length} active`}   Icon={Building2} />
                 <KpiTile label="Active Campaigns" value={MOCK_CAMPAIGNS.filter(c=>c.status==="active").length} sub="Live now" Icon={Megaphone} />
                 <KpiTile label="Platform Revenue" value={`₦${revenue.toLocaleString()}`} sub="15% fee — settled" Icon={DollarSign} />
             </div>
@@ -402,12 +358,7 @@ function OverviewSection({ onNav }) {
             <div className="grid lg:grid-cols-2 gap-4">
                 <Card className="p-5">
                     <h3 className="font-heading font-bold text-app text-sm mb-3">Recent Audit Log</h3>
-                    {MOCK_AUDIT_LOG.slice(0,4).map(a => (
-                        <div key={a.id} className="flex items-start gap-2 py-1.5 text-xs border-b border-app last:border-0">
-                            <Activity className="h-3.5 w-3.5 mt-0.5 flex-shrink-0 text-app-3" />
-                            <div><span className="text-app font-medium">{a.action}</span><span className="text-app-3"> — {a.target}</span><p className="text-app-3">{a.time}</p></div>
-                        </div>
-                    ))}
+                    <p className="text-app-3 text-xs py-4 text-center">No audit entries yet.</p>
                     <button onClick={() => onNav("compliance")} className="mt-3 text-xs font-semibold flex items-center gap-1" style={{ color:"var(--brand-accent)" }}>
                         Full audit log <ChevronRight className="h-3 w-3" />
                     </button>
@@ -448,16 +399,16 @@ function AlertRow({ icon: Icon, color, label, onClick }) {
 // ─────────────────────────────────────────────
 // Section: Creators
 // ─────────────────────────────────────────────
-function CreatorsSection({ onAction }) {
+function CreatorsSection({ onAction, creators }) {
     const { can } = useAdminAuth();
     const [search, setSearch] = useState("");
     const [filter, setFilter] = useState("all");
     const [expanded, setExpanded] = useState(null);
 
-    const filtered = useMemo(() => MOCK_CREATORS.filter(c =>
+    const filtered = useMemo(() => creators.filter(c =>
         (filter === "all" || c.status === filter) &&
         (c.name.toLowerCase().includes(search.toLowerCase()) || c.email.toLowerCase().includes(search.toLowerCase()))
-    ), [search, filter]);
+    ), [creators, search, filter]);
 
     return (
         <div className="space-y-5">
@@ -547,16 +498,16 @@ function CreatorsSection({ onAction }) {
 // ─────────────────────────────────────────────
 // Section: Brands
 // ─────────────────────────────────────────────
-function BrandsSection({ onAction }) {
+function BrandsSection({ onAction, brands }) {
     const { can } = useAdminAuth();
     const [search, setSearch] = useState("");
     const [filter, setFilter] = useState("all");
     const [expanded, setExpanded] = useState(null);
 
-    const filtered = useMemo(() => MOCK_BRANDS.filter(b =>
+    const filtered = useMemo(() => brands.filter(b =>
         (filter==="all" || b.status===filter) &&
         (b.name.toLowerCase().includes(search.toLowerCase()) || b.email.toLowerCase().includes(search.toLowerCase()))
-    ), [search, filter]);
+    ), [brands, search, filter]);
 
     return (
         <div className="space-y-5">
@@ -1012,20 +963,8 @@ function ComplianceSection() {
                     <div><h3 className="font-heading font-bold text-app text-sm">Admin Audit Log</h3><p className="text-app-3 text-xs mt-0.5">All access to personal data is logged per NDPA 2023 §6.</p></div>
                     <Btn variant="ghost" size="xs"><Download className="h-3 w-3" />Export</Btn>
                 </div>
-                <div className="divide-y divide-app">
-                    {MOCK_AUDIT_LOG.map(a => (
-                        <div key={a.id} className="flex items-start gap-3 px-5 py-3">
-                            <Activity className="h-4 w-4 mt-0.5 flex-shrink-0 text-app-3" />
-                            <div className="flex-1">
-                                <div className="flex items-center justify-between gap-3">
-                                    <p className="text-app text-sm font-medium">{a.action}</p>
-                                    <p className="text-app-3 text-[10px] flex-shrink-0">{a.time}</p>
-                                </div>
-                                <p className="text-app-3 text-xs">Target: {a.target} · Admin: {a.admin}</p>
-                                <p className="text-app-2 text-xs mt-0.5">{a.reason}</p>
-                            </div>
-                        </div>
-                    ))}
+                <div className="px-5 py-8 text-center text-app-3 text-sm">
+                    No audit entries yet. Actions taken by admins will appear here.
                 </div>
             </Card>
         </div>
@@ -1199,9 +1138,7 @@ const NAV_DEF = [
     { id:"settings",   label:"Settings",            Icon:Settings,        perm:"settings" },
 ];
 
-const NAV_ALERT_COUNTS = {
-    creators:   MOCK_CREATORS.filter(c => c.status === "pending").length,
-    brands:     MOCK_BRANDS.filter(b => b.status === "pending").length,
+const STATIC_NAV_ALERT_COUNTS = {
     disputes:   MOCK_DISPUTES.filter(d => d.status === "open").length,
     fraud:      MOCK_FRAUD_FLAGS.filter(f => f.status === "under_review").length,
     payouts:    MOCK_PAYOUTS.filter(p => p.status === "pending").length,
@@ -1212,6 +1149,8 @@ const NAV_ALERT_COUNTS = {
 // Main component
 // ─────────────────────────────────────────────
 
+const API = "http://localhost:8000";
+
 export default function AdminDashboard() {
     const { toggleTheme, isDark } = useTheme();
     const { currentAdmin, can, logout } = useAdminAuth();
@@ -1220,11 +1159,28 @@ export default function AdminDashboard() {
     const [activeNav,   setActiveNav]   = useState("overview");
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [actionModal, setActionModal] = useState(null);
+    const [creators,    setCreators]    = useState([]);
+    const [brands,      setBrands]      = useState([]);
 
     // Auth guard
     useEffect(() => {
         if (!currentAdmin) navigate("/admin/login", { replace: true });
     }, [currentAdmin, navigate]);
+
+    // Fetch live creators + brands
+    const fetchData = () => {
+        if (!currentAdmin?.email) return;
+        const headers = { "X-Admin-Email": currentAdmin.email };
+        Promise.all([
+            fetch(`${API}/api/admin/creators`, { headers }).then(r => r.ok ? r.json() : { creators: [] }),
+            fetch(`${API}/api/admin/brands`,   { headers }).then(r => r.ok ? r.json() : { brands: [] }),
+        ]).then(([c, b]) => {
+            setCreators(c.creators || []);
+            setBrands(b.brands || []);
+        }).catch(() => {});
+    };
+
+    useEffect(() => { fetchData(); }, [currentAdmin]);  // eslint-disable-line react-hooks/exhaustive-deps
 
     // Filter nav to only sections the admin can access
     const allowedNav = NAV_DEF.filter(n => can(n.perm));
@@ -1236,9 +1192,48 @@ export default function AdminDashboard() {
         }
     }, [allowedNav, activeNav]);
 
+    const navAlertCounts = {
+        ...STATIC_NAV_ALERT_COUNTS,
+        creators: creators.filter(c => c.status === "pending").length,
+        brands:   brands.filter(b => b.status === "pending").length,
+    };
+
     const handleLogout = () => { logout(); navigate("/admin/login"); };
-    const handleConfirm = (action, reason) => {
-        console.log("Admin action:", action.type, "| Target:", action.target?.name || action.target?.id, "| Reason:", reason);
+
+    const handleConfirm = async (action, reason) => {
+        const { type, target } = action;
+        const headers = { "Content-Type": "application/json", "X-Admin-Email": currentAdmin.email };
+
+        if (type === "approve_creator") {
+            await fetch(`${API}/api/admin/creators/${target.id}/status`, {
+                method: "PATCH", headers, body: JSON.stringify({ status: "active", reason: null }),
+            });
+            fetchData();
+        } else if (type === "suspend_creator") {
+            await fetch(`${API}/api/admin/creators/${target.id}/status`, {
+                method: "PATCH", headers, body: JSON.stringify({ status: "suspended", reason: reason || null }),
+            });
+            fetchData();
+        } else if (type === "approve_brand") {
+            await fetch(`${API}/api/admin/brands/${target.id}/status`, {
+                method: "PATCH", headers, body: JSON.stringify({ status: "active", reason: null }),
+            });
+            fetchData();
+        } else if (type === "suspend_brand") {
+            await fetch(`${API}/api/admin/brands/${target.id}/status`, {
+                method: "PATCH", headers, body: JSON.stringify({ status: "suspended", reason: reason || null }),
+            });
+            fetchData();
+        } else if (type === "reinstate") {
+            const isCreator = creators.find(c => c.id === target.id);
+            const url = isCreator
+                ? `${API}/api/admin/creators/${target.id}/status`
+                : `${API}/api/admin/brands/${target.id}/status`;
+            await fetch(url, {
+                method: "PATCH", headers, body: JSON.stringify({ status: "active", reason: null }),
+            });
+            fetchData();
+        }
     };
 
     if (!currentAdmin) return null;
@@ -1274,7 +1269,7 @@ export default function AdminDashboard() {
                 <nav className="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto">
                     {allowedNav.map(({ id, label, Icon }) => {
                         const active = activeNav === id;
-                        const badge  = NAV_ALERT_COUNTS[id];
+                        const badge  = navAlertCounts[id];
                         return (
                             <button key={id} onClick={() => { setActiveNav(id); setSidebarOpen(false); }}
                                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${active?"":"text-app-2 hover:text-app hover:bg-surface"}`}
@@ -1340,9 +1335,9 @@ export default function AdminDashboard() {
                 <main className="flex-1 p-5 lg:p-8 max-w-6xl">
                     <AnimatePresence mode="wait">
                         <motion.div key={activeNav} initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }}>
-                            {activeNav==="overview"   && <OverviewSection   onNav={setActiveNav} />}
-                            {activeNav==="creators"   && <CreatorsSection   onAction={setActionModal} />}
-                            {activeNav==="brands"     && <BrandsSection     onAction={setActionModal} />}
+                            {activeNav==="overview"   && <OverviewSection   onNav={setActiveNav} creators={creators} brands={brands} />}
+                            {activeNav==="creators"   && <CreatorsSection   onAction={setActionModal} creators={creators} />}
+                            {activeNav==="brands"     && <BrandsSection     onAction={setActionModal} brands={brands} />}
                             {activeNav==="campaigns"  && <CampaignsSection  onAction={setActionModal} />}
                             {activeNav==="fraud"      && <FraudSection      onAction={setActionModal} />}
                             {activeNav==="payouts"    && <PayoutsSection    onAction={setActionModal} />}

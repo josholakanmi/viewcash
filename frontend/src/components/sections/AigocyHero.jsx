@@ -29,7 +29,7 @@ const COPY = {
         subhead:
             "Nigeria's first pay-per-view creator platform. Post, get paid in Naira — directly to any Nigerian bank in 48 hours. No follower minimum.",
         primary: "Start Earning ₦",
-        secondary: "I'm a Brand",
+        secondary: "Browse Campaigns",
         pillMain: "Now Live in Nigeria",
         pillSub: "· West Africa's First",
         sectionLabel: "CREATOR",
@@ -116,7 +116,6 @@ export default function AigocyHero() {
                     <AvailabilityPill main={copy.pillMain} sub={copy.pillSub} />
                     <div className="hidden md:flex items-center gap-4">
                         <CityTime />
-                        <ModeSwitch />
                     </div>
                 </motion.div>
 
@@ -136,6 +135,7 @@ export default function AigocyHero() {
                             subhead={copy.subhead}
                             primaryCta={copy.primary}
                             secondaryCta={copy.secondary}
+                            mode={isBrand ? "brand" : "creator"}
                         />
                     </div>
                 </div>

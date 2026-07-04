@@ -21,6 +21,7 @@ import BrandDashboard   from "@/pages/BrandDashboard";
 
 import AdminDashboard             from "@/pages/AdminDashboard";
 import AdminLoginPage             from "@/pages/AdminLoginPage";
+import AdminSignupPage            from "@/pages/AdminSignupPage";
 import CreatorGuidePage           from "@/pages/CreatorGuidePage";
 import BrandGuidePage             from "@/pages/BrandGuidePage";
 import VerificationMethodologyPage from "@/pages/VerificationMethodologyPage";
@@ -72,8 +73,9 @@ function App() {
                     <div className="App">
                         <BrowserRouter>
                             <Routes>
-                                                <Route path="/admin/login"        element={<AdminLoginPage />} />
-                                <Route path="/dashboard/admin"   element={<AdminDashboard />} />
+                                                <Route path="/admin/login"       element={<div className="admin-theme"><AdminLoginPage /></div>} />
+                                <Route path="/admin/signup"      element={<div className="admin-theme"><AdminSignupPage /></div>} />
+                                <Route path="/dashboard/admin"   element={<div className="admin-theme"><AdminDashboard /></div>} />
                                 <Route path="/dashboard/creator" element={<CreatorDashboard />} />
                                 <Route path="/dashboard/brand"   element={<BrandDashboard />} />
                                 <Route path="*"                  element={<MarketingShell />} />

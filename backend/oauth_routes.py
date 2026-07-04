@@ -260,6 +260,75 @@ async def youtube_callback(code: str = "", state: str = "", error: str = ""):
         return _msg({"platform": "youtube", "error": str(exc)})
 
 
+# ── Google Sign-In (signup entry — returns email + name via postMessage) ──────
+
+@router.get("/google/start")
+async def google_signin_start(type: str = "creator"):
+    if not GOOGLE_CLIENT_ID:
+        return _not_configured("google")
+    verifier, challenge = _pkce()
+    state = _new_state("google", code_verifier=verifier)
+    # Embed the account type in state so callback knows where to send the user
+    _STATE[state]["account_type"] = type
+    params = urlencode({
+        "client_id":             GOOGLE_CLIENT_ID,
+        "redirect_uri":          f"{REDIRECT_BASE}/api/oauth/google/callback",
+        "response_type":         "code",
+        "scope":                 "openid email profile",
+        "access_type":           "offline",
+        "state":                 state,
+        "code_challenge":        challenge,
+        "code_challenge_method": "S256",
+        "prompt":                "select_account",
+    })
+    return RedirectResponse(f"https://accounts.google.com/o/oauth2/v2/auth?{params}")
+
+
+@router.get("/google/callback")
+async def google_signin_callback(code: str = "", state: str = "", error: str = ""):
+    if error or not code:
+        return _msg({"platform": "google", "error": error or "Access denied"})
+    state_data = _pop_state(state)
+    if not state_data:
+        return _msg({"platform": "google", "error": "Invalid OAuth state — please try again"})
+    account_type = state_data.get("account_type", "creator")
+    try:
+        async with httpx.AsyncClient(timeout=12) as client:
+            tok = await client.post(
+                "https://oauth2.googleapis.com/token",
+                data={
+                    "client_id":     GOOGLE_CLIENT_ID,
+                    "client_secret": GOOGLE_CLIENT_SECRET,
+                    "code":          code,
+                    "grant_type":    "authorization_code",
+                    "redirect_uri":  f"{REDIRECT_BASE}/api/oauth/google/callback",
+                    "code_verifier": state_data.get("code_verifier", ""),
+                },
+            )
+            token_data   = tok.json()
+            access_token = token_data.get("access_token", "")
+            if not access_token:
+                return _msg({"platform": "google", "error": "Could not obtain access token"})
+
+            user_res = await client.get(
+                "https://www.googleapis.com/oauth2/v2/userinfo",
+                headers={"Authorization": f"Bearer {access_token}"},
+            )
+            user = user_res.json()
+            return _msg({
+                "platform":     "google",
+                "connected":    True,
+                "email":        user.get("email", ""),
+                "name":         user.get("name", ""),
+                "firstName":    user.get("given_name", ""),
+                "lastName":     user.get("family_name", ""),
+                "picture":      user.get("picture", ""),
+                "accountType":  account_type,
+            })
+    except Exception as exc:
+        return _msg({"platform": "google", "error": str(exc)})
+
+
 # ── Twitter / X ───────────────────────────────────────────────────────────────
 
 @router.get("/twitter/start")

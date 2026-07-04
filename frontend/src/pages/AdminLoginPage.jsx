@@ -1,16 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Shield, Eye, EyeOff, AlertCircle, ChevronRight } from "lucide-react";
+import { Shield, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
-
-const DEMO_ACCOUNTS = [
-    { role: "Super Admin",       email: "admin@viewpayafrica.com",   password: "admin123",   access: "Full access — all modules + admin management" },
-    { role: "Operations",        email: "ops@viewpayafrica.com",     password: "ops123",     access: "Creators, Brands, Campaigns, Payouts" },
-    { role: "Finance",           email: "finance@viewpayafrica.com", password: "finance123", access: "Billing, Payouts, Disputes" },
-    { role: "Fraud Analyst",     email: "fraud@viewpayafrica.com",   password: "fraud123",   access: "Fraud flags, Creator view, Campaigns" },
-    { role: "Compliance Officer",email: "legal@viewpayafrica.com",   password: "legal123",   access: "NDPA requests, Audit log" },
-];
 
 export default function AdminLoginPage() {
     const { login, currentAdmin } = useAdminAuth();
@@ -23,11 +15,6 @@ export default function AdminLoginPage() {
     const [loading,  setLoading]  = useState(false);
 
     useEffect(() => {
-        document.documentElement.dataset.mode  = "creator";
-        document.documentElement.dataset.theme = "dark";
-    }, []);
-
-    useEffect(() => {
         if (currentAdmin) navigate("/dashboard/admin", { replace: true });
     }, [currentAdmin, navigate]);
 
@@ -36,12 +23,10 @@ export default function AdminLoginPage() {
         setError("");
         setLoading(true);
         await new Promise(r => setTimeout(r, 350));
-        const result = login(email, password);
+        const result = await login(email, password);
         setLoading(false);
         if (!result.success) setError(result.error);
     };
-
-    const fill = acc => { setEmail(acc.email); setPassword(acc.password); setError(""); };
 
     return (
         <div className="min-h-screen bg-app flex flex-col lg:flex-row">
@@ -139,28 +124,6 @@ export default function AdminLoginPage() {
                                 {loading ? "Signing in…" : "Sign In"}
                             </button>
                         </form>
-                    </div>
-
-                    {/* Demo accounts */}
-                    <div className="rounded-2xl border border-app overflow-hidden">
-                        <div className="px-4 py-2.5 border-b border-app">
-                            <p className="text-app-3 text-[10px] uppercase tracking-[0.2em] font-bold">Demo accounts — click to fill credentials</p>
-                        </div>
-                        <div className="divide-y divide-app">
-                            {DEMO_ACCOUNTS.map(acc => (
-                                <button key={acc.email} onClick={() => fill(acc)}
-                                    className="w-full flex items-center justify-between px-4 py-3 hover:bg-surface transition-all text-left gap-3">
-                                    <div>
-                                        <p className="text-app text-xs font-semibold">{acc.role}</p>
-                                        <p className="text-app-3 text-[10px] font-mono">{acc.email} / {acc.password}</p>
-                                    </div>
-                                    <div className="flex items-center gap-1 flex-shrink-0">
-                                        <p className="text-app-3 text-[10px] text-right max-w-[130px] hidden sm:block">{acc.access}</p>
-                                        <ChevronRight className="h-3.5 w-3.5 text-app-3" />
-                                    </div>
-                                </button>
-                            ))}
-                        </div>
                     </div>
 
                     <p className="text-app-3 text-[10px] text-center">

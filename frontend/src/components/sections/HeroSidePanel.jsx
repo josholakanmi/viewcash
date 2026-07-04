@@ -13,8 +13,9 @@ const FADE_IN_SHOWN = { opacity: 1 };
 /**
  * The right-hand column of the hero: short pitch + two CTAs.
  */
-export default function HeroSidePanel({ subhead, primaryCta, secondaryCta }) {
+export default function HeroSidePanel({ subhead, primaryCta, secondaryCta, mode = "creator" }) {
     const { openAuth } = useAuthModal();
+    const entryView = mode === "brand" ? "brand-entry" : "creator-entry";
 
     return (
         <>
@@ -33,7 +34,7 @@ export default function HeroSidePanel({ subhead, primaryCta, secondaryCta }) {
                 className="mt-6 flex flex-col sm:flex-row lg:flex-col gap-2"
             >
                 <button
-                    onClick={() => openAuth("welcome")}
+                    onClick={() => openAuth(entryView)}
                     data-testid="hero-cta-primary"
                     className="group inline-flex items-center justify-between gap-2 px-5 py-3.5 rounded-full bg-accent-app text-on-accent font-bold text-sm hover:bg-accent-app-hover transition-all hover:scale-[1.02] active:scale-[0.97] accent-glow"
                 >

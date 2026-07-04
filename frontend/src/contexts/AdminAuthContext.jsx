@@ -1,4 +1,6 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useCallback } from "react";
+
+const API_BASE = "http://localhost:8000";
 
 // ── Granular permission strings ──────────────────────────────────────────────
 export const ALL_PERMISSIONS = [
@@ -69,52 +71,71 @@ export const PERMISSION_GROUPS = [
     { label: "Notifications",        perms: ["notifications"] },
 ];
 
-// ── Seed accounts ────────────────────────────────────────────────────────────
-const SEED_ADMINS = [
-    { id: "adm1", name: "Super Admin",       email: "admin@viewpayafrica.com",   password: "admin123",   role: "Super Admin",       permissions: ALL_PERMISSIONS,                  createdAt: "2026-01-01", lastLogin: "2026-05-26 14:32", status: "active", createdBy: null },
-    { id: "adm2", name: "Operations Manager",email: "ops@viewpayafrica.com",     password: "ops123",     role: "Operations",        permissions: ROLE_TEMPLATES["Operations"],      createdAt: "2026-03-10", lastLogin: "2026-05-25 10:15", status: "active", createdBy: "admin@viewpayafrica.com" },
-    { id: "adm3", name: "Finance Officer",   email: "finance@viewpayafrica.com", password: "finance123", role: "Finance",            permissions: ROLE_TEMPLATES["Finance"],         createdAt: "2026-03-10", lastLogin: "2026-05-24 16:00", status: "active", createdBy: "admin@viewpayafrica.com" },
-    { id: "adm4", name: "Fraud Analyst",     email: "fraud@viewpayafrica.com",   password: "fraud123",   role: "Fraud Analyst",     permissions: ROLE_TEMPLATES["Fraud Analyst"],   createdAt: "2026-04-01", lastLogin: "Never",            status: "active", createdBy: "admin@viewpayafrica.com" },
-    { id: "adm5", name: "Compliance Lead",   email: "legal@viewpayafrica.com",   password: "legal123",   role: "Compliance Officer",permissions: ROLE_TEMPLATES["Compliance Officer"],createdAt: "2026-04-01", lastLogin: "Never",            status: "active", createdBy: "admin@viewpayafrica.com" },
-];
 
 // ── Context ──────────────────────────────────────────────────────────────────
 const AdminAuthContext = createContext(null);
 
 export function AdminAuthProvider({ children }) {
-    const [admins, setAdmins]           = useState(SEED_ADMINS);
+    const [admins, setAdmins]             = useState([]);
     const [currentAdmin, setCurrentAdmin] = useState(null);
 
-    const login = (email, password) => {
-        const found = admins.find(
-            a => a.email.toLowerCase() === email.toLowerCase() &&
-                 a.password === password &&
-                 a.status   === "active"
-        );
-        if (!found) return { success: false, error: "Invalid credentials or account inactive." };
-        const updated = { ...found, lastLogin: new Date().toLocaleString("en-NG") };
-        setCurrentAdmin(updated);
-        setAdmins(prev => prev.map(a => a.id === found.id ? updated : a));
-        return { success: true };
-    };
+    const login = useCallback(async (email, password) => {
+        try {
+            const res  = await fetch(`${API_BASE}/api/auth/admin/login`, {
+                method:  "POST",
+                headers: { "Content-Type": "application/json" },
+                body:    JSON.stringify({ email, password }),
+                signal:  AbortSignal.timeout(4000),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                return { success: false, error: data?.detail?.message || "Invalid credentials or account inactive." };
+            }
+            const admin = { ...data.admin, lastLogin: new Date().toLocaleString("en-NG") };
+            setCurrentAdmin(admin);
+            setAdmins(prev => {
+                const exists = prev.find(a => a.id === admin.id);
+                return exists ? prev.map(a => a.id === admin.id ? admin : a) : [...prev, admin];
+            });
+            return { success: true };
+        } catch {
+            return { success: false, error: "Cannot reach the server. Make sure the backend is running." };
+        }
+    }, []);
 
     const logout = () => setCurrentAdmin(null);
 
     const can = permission => currentAdmin?.permissions?.includes(permission) ?? false;
 
-    const createAdmin = ({ name, email, password, role, customPermissions }) => {
-        const permissions = role === "Custom"
-            ? (customPermissions || [])
-            : (ROLE_TEMPLATES[role] || []);
-        setAdmins(prev => [...prev, {
-            id:         `adm${Date.now()}`,
-            name, email, password, role, permissions,
-            createdAt:  new Date().toISOString().slice(0, 10),
-            lastLogin:  "Never",
-            status:     "active",
-            createdBy:  currentAdmin?.email,
-        }]);
-    };
+    const createAdmin = useCallback(async ({ name, email, password, role, customPermissions, _requesterEmail, _requesterPassword }) => {
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/admin/register`, {
+                method:  "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    requester_email:    _requesterEmail    || currentAdmin?.email,
+                    requester_password: _requesterPassword || password,
+                    name, email, password, role,
+                    custom_permissions: role === "Custom" ? (customPermissions || []) : [],
+                }),
+                signal: AbortSignal.timeout(6000),
+            });
+            const data = await res.json();
+            if (!res.ok) return { success: false, error: data?.detail?.message || "Failed to create admin." };
+            const permissions = role === "Custom" ? (customPermissions || []) : (ROLE_TEMPLATES[role] || []);
+            setAdmins(prev => [...prev, {
+                id:        data.adminId,
+                name, email, role, permissions,
+                status:    "active",
+                createdAt: new Date().toISOString().slice(0, 10),
+                lastLogin: "Never",
+                createdBy: currentAdmin?.email,
+            }]);
+            return { success: true };
+        } catch {
+            return { success: false, error: "Cannot reach the server." };
+        }
+    }, [currentAdmin]);
 
     const updateAdmin = (id, { name, role, customPermissions }) => {
         const permissions = role === "Custom"

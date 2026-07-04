@@ -7,7 +7,7 @@ import {
     ChevronRight, Plus, Eye, Clock, TrendingUp,
     Building2, CheckCircle2, Wallet, ArrowUpRight, FileText,
     AlertCircle, Globe, Target, Info, BookOpen, ShieldCheck,
-    Music, Instagram, Youtube, Twitter, Banknote, MapPin,
+    Music, Instagram, Youtube, Twitter, Facebook, Banknote, MapPin,
 } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useMode } from "@/contexts/ModeContext";
@@ -26,6 +26,7 @@ const NICHES = ["Tech", "Fashion", "Food & Lifestyle", "Beauty", "Sports", "Fina
 const PLATFORMS = [
     { key: "tiktok",    label: "TikTok",      Icon: Music },
     { key: "instagram", label: "Instagram",   Icon: Instagram },
+    { key: "facebook",  label: "Facebook",    Icon: Facebook },
     { key: "youtube",   label: "YouTube",     Icon: Youtube },
     { key: "twitter",   label: "X / Twitter", Icon: Twitter },
 ];
@@ -560,7 +561,9 @@ export default function BrandDashboard() {
                                         {[
                                             { platform: "TikTok",    min: "≥ 3s watch time" },
                                             { platform: "Instagram", min: "≥ 3s (Reels), ≥ 2s (Stories)" },
+                                            { platform: "Facebook",  min: "≥ 3s continuous play" },
                                             { platform: "YouTube",   min: "≥ 30s or full video" },
+                                            { platform: "X/Twitter", min: "≥ 2s at 50% visibility" },
                                         ].map(p => (
                                             <div key={p.platform} className="p-3 rounded-xl border border-app text-xs">
                                                 <p className="text-app font-semibold">{p.platform}</p>

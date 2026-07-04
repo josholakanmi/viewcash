@@ -5,15 +5,16 @@ import { useNavigate } from "react-router-dom";
 import {
     X, ArrowLeft, Eye, EyeOff, ArrowRight, Check, AlertCircle,
     User, Mail, Phone, Calendar, MapPin, Building2, ShieldCheck,
-    CreditCard, Hash, Globe, Instagram, Youtube, Twitter,
+    CreditCard, Hash, Globe, Instagram, Youtube, Twitter, Facebook,
     Briefcase, FileText, ChevronDown, Sparkles, Loader2, Wifi, WifiOff,
     Music, AlertTriangle,
 } from "lucide-react";
 import { useAuthModal } from "@/contexts/AuthContext";
 import {
-    apiLogin,
-    apiCheckEmail, apiCheckPhone, apiCheckIdentity,
-    apiVerifyIdentity, apiCheckBankAccount,
+    apiLogin, apiGoogleLogin,
+    apiSendVerification, apiVerifyCode,
+    apiSendPhoneOtp, apiVerifyPhoneOtp,
+    apiCheckEmail, apiCheckPhone,
     apiRegisterCreator, apiRegisterBrand,
     getOAuthUrl,
 } from "@/lib/api";
@@ -76,13 +77,18 @@ function hasSocial(socialConnected) {
     return Object.values(socialConnected).some(Boolean);
 }
 
-function validateCreatorStep(step, form) {
+function validateCreatorStep(step, form, isGoogle = false) {
     const e = {};
     if (step === 0) {
-        if (!form.firstName.trim()) e.firstName = "First name is required";
-        if (!form.lastName.trim())  e.lastName  = "Last name / surname is required";
-        if (!form.email.trim())     e.email     = "Email is required";
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Enter a valid email address";
+        if (!isGoogle) {
+            if (!form.firstName.trim()) e.firstName = "First name is required";
+            if (!form.lastName.trim())  e.lastName  = "Last name / surname is required";
+            if (!form.email.trim())     e.email     = "Email is required";
+            else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Enter a valid email address";
+            if (!form.password)         e.password  = "Password is required";
+            else if (form.password.length < 8) e.password = "Password must be at least 8 characters";
+            else if (form.password !== form.confirmPassword) e.confirmPassword = "Passwords do not match";
+        }
         if (!form.phone.trim())      e.phone = "Phone number is required";
         else if (form.phone.length < 11) e.phone = "Phone number must be exactly 11 digits";
         if (!form.dob) e.dob = "Date of birth is required";
@@ -163,8 +169,9 @@ const ID_TYPES = [
 ];
 
 const SOCIAL_PLATFORMS = [
-    { key: "tiktok",    label: "TikTok",     Icon: Music,     placeholder: "@yourhandle" },
+    { key: "tiktok",    label: "TikTok",      Icon: Music,     placeholder: "@yourhandle" },
     { key: "instagram", label: "Instagram",  Icon: Instagram, placeholder: "@yourhandle" },
+    { key: "facebook",  label: "Facebook",   Icon: Facebook,  placeholder: "facebook.com/yourpage" },
     { key: "youtube",   label: "YouTube",    Icon: Youtube,   placeholder: "@yourchannel" },
     { key: "twitter",   label: "X / Twitter",Icon: Twitter,   placeholder: "@yourhandle" },
 ];
@@ -482,23 +489,133 @@ function WelcomeView({ onLogin, onSignup }) {
 
 // ─── Login ────────────────────────────────────────────────────────────────────
 
-function LoginView({ onBack, onSignup, onSuccess }) {
-    const [email, setEmail]   = useState("");
-    const [password, setPass] = useState("");
-    const [showPw, setShowPw] = useState(false);
-    const [loading, setLoad]  = useState(false);
-    const [error, setError]   = useState("");
+function LoginView({ onBack, onSignup, onSuccess, signupSuccessMsg = "" }) {
+    const [phase, setPhase]           = useState("creds"); // "creds" | "otp"
+    const [email, setEmail]           = useState("");
+    const [password, setPass]         = useState("");
+    const [showPw, setShowPw]         = useState(false);
+    const [loading, setLoad]          = useState(false);
+    const [googleLoading, setGLoad]   = useState(false);
+    const [error, setError]           = useState("");
+    const [pendingUser, setPending]   = useState(null); // { type, user }
+    const [otp, setOtp]               = useState("");
+    const [otpError, setOtpError]     = useState("");
+    const [verifyingOtp, setVerOtp]   = useState(false);
+    const [sendingOtp, setSendOtp]    = useState(false);
+    const [resendCooldown, setResend] = useState(0);
+
+    useEffect(() => {
+        if (resendCooldown <= 0) return;
+        const t = setTimeout(() => setResend(c => c - 1), 1000);
+        return () => clearTimeout(t);
+    }, [resendCooldown]);
+
+    const dispatchOtp = async (user) => {
+        setSendOtp(true);
+        const res = user.phone
+            ? await apiSendPhoneOtp(user.phone, user.email)
+            : await apiSendVerification(user.email);
+        setSendOtp(false);
+        if (!res.sent) { setError(res.message || "Failed to send verification code."); return false; }
+        setResend(60);
+        return true;
+    };
 
     const submit = async (e) => {
         e.preventDefault();
         if (!email.trim() || !password) { setError("Please enter your email and password."); return; }
-        setError("");
-        setLoad(true);
+        setError(""); setLoad(true);
         const res = await apiLogin(email.trim(), password);
         setLoad(false);
         if (!res.success) { setError(res.message); return; }
-        onSuccess(res.type, res.type === "brand" ? res.user.email : res.user.email, res.user);
+        const sent = await dispatchOtp(res.user);
+        if (!sent) return;
+        setPending({ type: res.type, user: res.user });
+        setOtp(""); setOtpError("");
+        setPhase("otp");
     };
+
+    const verifyOtp = async (e) => {
+        e.preventDefault();
+        if (otp.trim().length !== 6) { setOtpError("Enter the 6-digit code."); return; }
+        setVerOtp(true); setOtpError("");
+        const res = pendingUser.user.phone
+            ? await apiVerifyPhoneOtp(pendingUser.user.phone, otp.trim())
+            : await apiVerifyCode(pendingUser.user.email, otp.trim());
+        setVerOtp(false);
+        if (!res.valid) { setOtpError(res.message); return; }
+        onSuccess(pendingUser.type, pendingUser.user.email, pendingUser.user);
+    };
+
+    const handleGoogleLogin = () => {
+        setError(""); setGLoad(true);
+        const popup = window.open("http://localhost:8000/api/oauth/google/start?type=login",
+            "google_login", "width=520,height=620,scrollbars=yes,resizable=yes");
+        if (!popup) { setGLoad(false); setError("Popup blocked — please allow popups and try again."); return; }
+        const listener = async (evt) => {
+            if (evt.data?.platform !== "google") return;
+            window.removeEventListener("message", listener);
+            clearInterval(checkClosed);
+            if (!evt.data.connected) { setGLoad(false); setError(evt.data.error || "Google sign-in failed."); return; }
+            const res = await apiGoogleLogin(evt.data.email);
+            setGLoad(false);
+            if (!res.success) { setError(res.message); return; }
+            onSuccess(res.type, res.user.email, res.user); // Google: no 2FA
+        };
+        window.addEventListener("message", listener);
+        const checkClosed = setInterval(() => {
+            if (popup?.closed) { clearInterval(checkClosed); window.removeEventListener("message", listener); setGLoad(false); }
+        }, 800);
+    };
+
+    const otpTarget = pendingUser?.user?.phone || pendingUser?.user?.email || "";
+    const otpLabel  = pendingUser?.user?.phone ? `phone ending ${pendingUser.user.phone.slice(-4)}` : pendingUser?.user?.email;
+
+    if (phase === "otp") return (
+        <motion.div key="login-otp" variants={SLIDE} initial="hidden" animate="visible" exit="exit">
+            <button onClick={() => { setPhase("creds"); setPending(null); setError(""); }}
+                className="flex items-center gap-1.5 text-app-3 hover:text-app transition-colors text-sm mb-6">
+                <ArrowLeft className="h-4 w-4" /> Back
+            </button>
+            <h3 className="font-heading text-2xl font-bold tracking-tight text-app mb-1">Verify it's you</h3>
+            <p className="text-app-2 text-sm mb-6 leading-relaxed">
+                A 6-digit code was sent to your{" "}
+                <span className="text-app font-semibold">{otpLabel}</span>. Enter it to continue.
+            </p>
+
+            <form onSubmit={verifyOtp} className="flex flex-col gap-4">
+                <input
+                    type="text" inputMode="numeric" maxLength={6} placeholder="000000"
+                    value={otp}
+                    onChange={e => { setOtp(e.target.value.replace(/\D/g, "").slice(0, 6)); setOtpError(""); }}
+                    autoFocus
+                    className={`${INPUT_BASE} ${otpError ? INPUT_ERROR : INPUT_NORMAL} text-center text-2xl font-bold tracking-[0.5em] pl-3.5 pr-3.5`}
+                />
+                <AnimatePresence>
+                    {otpError && (
+                        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+                            <div className="rounded-xl bg-red-500/10 border border-red-500/30 p-3.5 flex gap-2.5">
+                                <AlertCircle className="h-4 w-4 text-red-400 flex-shrink-0 mt-0.5" />
+                                <p className="text-red-300 text-xs">{otpError}</p>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+                <PrimaryBtn type="submit" loading={verifyingOtp} disabled={otp.length !== 6}>
+                    <Check className="h-4 w-4" /> Confirm &amp; Log In
+                </PrimaryBtn>
+            </form>
+
+            <div className="mt-5 text-center">
+                <p className="text-app-3 text-xs mb-1">Didn't receive the code?</p>
+                <button type="button" disabled={resendCooldown > 0 || sendingOtp}
+                    onClick={() => dispatchOtp(pendingUser.user)}
+                    className="text-accent-app text-xs font-semibold hover:underline underline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                    {sendingOtp ? "Sending…" : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
+                </button>
+            </div>
+        </motion.div>
+    );
 
     return (
         <motion.div key="login" variants={SLIDE} initial="hidden" animate="visible" exit="exit">
@@ -506,12 +623,32 @@ function LoginView({ onBack, onSignup, onSuccess }) {
                 <ArrowLeft className="h-4 w-4" /> Back
             </button>
             <h3 className="font-heading text-2xl font-bold tracking-tight text-app mb-1">Welcome back</h3>
-            <p className="text-app-2 text-sm mb-7">Log in to your ViewPay account.</p>
+            <p className="text-app-2 text-sm mb-5">Log in to your ViewPay account.</p>
+
+            {/* Signup success banner */}
+            {signupSuccessMsg && (
+                <div className="mb-4 rounded-xl bg-accent-app/10 border border-accent-app/25 p-3.5 flex gap-2.5">
+                    <Check className="h-4 w-4 text-accent-app flex-shrink-0 mt-0.5" />
+                    <p className="text-accent-app text-xs leading-relaxed">{signupSuccessMsg}</p>
+                </div>
+            )}
+
+            {/* Google login */}
+            <button type="button" onClick={handleGoogleLogin} disabled={googleLoading}
+                className="w-full h-12 rounded-xl border border-app bg-surface flex items-center justify-center gap-3 font-semibold text-sm text-app hover:bg-app-2/40 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mb-4">
+                {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon size={18} />}
+                {googleLoading ? "Signing in…" : "Continue with Google"}
+            </button>
+
+            <div className="flex items-center gap-3 mb-5">
+                <div className="flex-1 h-px" style={{ background: "var(--border-subtle)" }} />
+                <span className="text-app-3 text-xs font-medium">or use email</span>
+                <div className="flex-1 h-px" style={{ background: "var(--border-subtle)" }} />
+            </div>
 
             <AnimatePresence>
                 {error && (
-                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
-                        className="mb-4 overflow-hidden">
+                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="mb-4 overflow-hidden">
                         <div className="rounded-xl bg-red-500/10 border border-red-500/30 p-3.5 flex gap-2.5">
                             <AlertCircle className="h-4 w-4 text-red-400 flex-shrink-0 mt-0.5" />
                             <p className="text-red-300 text-sm">{error}</p>
@@ -541,7 +678,9 @@ function LoginView({ onBack, onSignup, onSuccess }) {
                         Forgot password?
                     </button>
                 </div>
-                <PrimaryBtn type="submit" loading={loading}>Log In <ArrowRight className="h-4 w-4" /></PrimaryBtn>
+                <PrimaryBtn type="submit" loading={loading || sendingOtp}>
+                    {sendingOtp ? "Sending code…" : <><span>Log In</span> <ArrowRight className="h-4 w-4" /></>}
+                </PrimaryBtn>
             </form>
             <p className="mt-5 text-center text-app-3 text-sm">
                 Don't have an account?{" "}
@@ -590,37 +729,275 @@ function SignupTypeView({ onBack, onCreator, onBrand }) {
     );
 }
 
+// ─── Google icon SVG ─────────────────────────────────────────────────────────
+
+function GoogleIcon({ size = 18 }) {
+    return (
+        <svg width={size} height={size} viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.64 9.2045c0-.6381-.0573-1.2518-.1636-1.8409H9v3.4814h4.8436c-.2086 1.125-.8427 2.0782-1.7959 2.7164v2.2581h2.9087c1.7018-1.5668 2.6836-3.874 2.6836-6.615z" fill="#4285F4"/>
+            <path d="M9 18c2.43 0 4.4673-.806 5.9564-2.1805l-2.9087-2.2581c-.8059.54-1.8368.859-3.0477.859-2.3441 0-4.3282-1.5831-5.036-3.7104H.9574v2.3318C2.4382 15.9832 5.4818 18 9 18z" fill="#34A853"/>
+            <path d="M3.964 10.71c-.18-.54-.2822-1.1168-.2822-1.71s.1023-1.17.2822-1.71V4.9582H.9574C.3477 6.1731 0 7.5477 0 9s.3477 2.8268.9574 4.0418L3.964 10.71z" fill="#FBBC05"/>
+            <path d="M9 3.5795c1.3214 0 2.5077.4541 3.4405 1.346l2.5813-2.5814C13.4632.8918 11.4259 0 9 0 5.4818 0 2.4382 2.0168.9574 4.9582L3.964 7.29C4.6718 5.1627 6.6559 3.5795 9 3.5795z" fill="#EA4335"/>
+        </svg>
+    );
+}
+
+// ─── Auth entry views (Google + email) ────────────────────────────────────────
+
+function AuthEntryView({ type, onBack, onLogin, onContinue, onGoogleSuccess, onGoogleLogin }) {
+    const [phase, setPhase]               = useState("email"); // "email" | "code"
+    const [email, setEmail]               = useState("");
+    const [code, setCode]                 = useState("");
+    const [sending, setSending]           = useState(false);
+    const [verifying, setVerifying]       = useState(false);
+    const [googleLoading, setGoogleLoading] = useState(false);
+    const [error, setError]               = useState("");
+    const [resendCooldown, setResendCooldown] = useState(0);
+
+    const isCreator = type === "creator";
+    const title     = isCreator ? "Join as a Creator" : "Join as a Brand";
+    const subtitle  = isCreator
+        ? "Earn ₦ for every verified view of your content."
+        : "Launch performance campaigns and pay only for verified views.";
+
+    // Countdown for resend
+    useEffect(() => {
+        if (resendCooldown <= 0) return;
+        const t = setTimeout(() => setResendCooldown(c => c - 1), 1000);
+        return () => clearTimeout(t);
+    }, [resendCooldown]);
+
+    const sendCode = async (emailVal) => {
+        setSending(true); setError("");
+        const res = await apiSendVerification(emailVal);
+        setSending(false);
+        if (!res.sent) { setError(res.message); return false; }
+        setResendCooldown(60);
+        return true;
+    };
+
+    const handleVerify = async (e) => {
+        e.preventDefault();
+        const trimmed = email.trim().toLowerCase();
+        if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+            setError("Please enter a valid email address."); return;
+        }
+        setError("");
+        setSending(true);
+        const available = await apiCheckEmail(trimmed);
+        setSending(false);
+        if (!available) {
+            setError("An account with this email already exists.");
+            return;
+        }
+        const ok = await sendCode(trimmed);
+        if (ok) { setEmail(trimmed); setCode(""); setPhase("code"); }
+    };
+
+    const handleConfirmCode = async (e) => {
+        e.preventDefault();
+        if (code.trim().length !== 6) { setError("Enter the 6-digit code."); return; }
+        setVerifying(true); setError("");
+        const res = await apiVerifyCode(email, code.trim());
+        setVerifying(false);
+        if (!res.valid) { setError(res.message); return; }
+        onContinue(email);
+    };
+
+    const handleGoogle = () => {
+        setError(""); setGoogleLoading(true);
+        const popup = window.open(
+            `http://localhost:8000/api/oauth/google/start?type=${type}`,
+            "google_signin",
+            "width=520,height=620,scrollbars=yes,resizable=yes",
+        );
+        if (!popup) { setGoogleLoading(false); setError("Popup blocked — please allow popups and try again."); return; }
+        const listener = async (evt) => {
+            if (evt.data?.platform !== "google") return;
+            window.removeEventListener("message", listener);
+            clearInterval(checkClosed);
+            if (!evt.data.connected) { setGoogleLoading(false); setError(evt.data.error || "Google sign-in failed."); return; }
+            // Check if account already exists → auto-login
+            const loginRes = await apiGoogleLogin(evt.data.email);
+            setGoogleLoading(false);
+            if (loginRes.success) {
+                onGoogleLogin(loginRes.type, loginRes.user?.email, loginRes.user);
+            } else if (loginRes.status === 401) {
+                // Account exists but was registered with email/password
+                setError(loginRes.message);
+            } else {
+                // 404 — no account found, proceed to signup
+                onGoogleSuccess(evt.data);
+            }
+        };
+        window.addEventListener("message", listener);
+        const checkClosed = setInterval(() => {
+            if (popup?.closed) { clearInterval(checkClosed); window.removeEventListener("message", listener); setGoogleLoading(false); }
+        }, 800);
+    };
+
+    return (
+        <motion.div key={`${type}-entry`} variants={SLIDE} initial="hidden" animate="visible" exit="exit">
+            <button onClick={phase === "code" ? () => { setPhase("email"); setError(""); setCode(""); } : onBack}
+                className="flex items-center gap-1.5 text-app-3 hover:text-app transition-colors text-sm mb-6">
+                <ArrowLeft className="h-4 w-4" /> Back
+            </button>
+
+            {phase === "email" && (<>
+                <h3 className="font-heading text-2xl font-bold tracking-tight text-app mb-1">{title}</h3>
+                <p className="text-app-2 text-sm mb-7 leading-relaxed">{subtitle}</p>
+
+                {/* Google button */}
+                <button type="button" onClick={handleGoogle} disabled={googleLoading}
+                    className="w-full h-12 rounded-xl border border-app bg-surface flex items-center justify-center gap-3 font-semibold text-sm text-app hover:bg-app-2/40 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
+                    {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon size={18} />}
+                    {googleLoading ? "Signing in with Google…" : "Continue with Google"}
+                </button>
+
+                <div className="flex items-center gap-3 my-5">
+                    <div className="flex-1 h-px" style={{ background: "var(--border-subtle)" }} />
+                    <span className="text-app-3 text-xs font-medium">or use email</span>
+                    <div className="flex-1 h-px" style={{ background: "var(--border-subtle)" }} />
+                </div>
+
+                <form onSubmit={handleVerify} className="flex flex-col gap-3">
+                    <div className="relative">
+                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-app-3 pointer-events-none" />
+                        <input type="email" placeholder="Enter your email address" value={email}
+                            onChange={e => { setEmail(e.target.value); setError(""); }}
+                            autoComplete="email" autoFocus
+                            className={`${INPUT_BASE} ${error ? INPUT_ERROR : INPUT_NORMAL} pl-10 pr-3.5`} />
+                    </div>
+                    <AnimatePresence>
+                        {error && (
+                            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+                                <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-3 flex gap-2.5">
+                                    <AlertCircle className="h-4 w-4 text-red-400 flex-shrink-0 mt-0.5" />
+                                    <div>
+                                        <p className="text-red-300 text-xs leading-relaxed">{error}</p>
+                                        {error.includes("already exists") && (
+                                            <button type="button" onClick={onLogin}
+                                                className="text-accent-app text-xs font-semibold underline-offset-2 hover:underline mt-1">
+                                                Log in instead →
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                    <PrimaryBtn type="submit" loading={sending}>
+                        Verify <ArrowRight className="h-4 w-4" />
+                    </PrimaryBtn>
+                </form>
+
+                <p className="mt-5 text-center text-app-3 text-xs">
+                    Already have an account?{" "}
+                    <button onClick={onLogin} className="text-accent-app font-semibold hover:underline underline-offset-2">Log in</button>
+                </p>
+                <p className="mt-3 text-center text-app-3 text-[10px] leading-relaxed max-w-xs mx-auto">
+                    By continuing you agree to our{" "}
+                    <span className="text-accent-app/80 hover:text-accent-app cursor-pointer hover:underline underline-offset-2">Terms of Service</span>
+                    {" & "}
+                    <span className="text-accent-app/80 hover:text-accent-app cursor-pointer hover:underline underline-offset-2">Privacy Policy</span>.
+                </p>
+            </>)}
+
+            {phase === "code" && (<>
+                <div className="mb-6">
+                    <h3 className="font-heading text-2xl font-bold tracking-tight text-app mb-1">Check your inbox</h3>
+                    <p className="text-app-2 text-sm leading-relaxed">
+                        We sent a 6-digit code to{" "}
+                        <span className="text-app font-semibold">{email}</span>.
+                        Enter it below to continue.
+                    </p>
+                </div>
+
+                <form onSubmit={handleConfirmCode} className="flex flex-col gap-4">
+                    <div>
+                        <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            placeholder="000000"
+                            value={code}
+                            onChange={e => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }}
+                            autoFocus
+                            className={`${INPUT_BASE} ${error ? INPUT_ERROR : INPUT_NORMAL} pl-3.5 pr-3.5 text-center text-2xl font-bold tracking-[0.5em]`}
+                            style={{ letterSpacing: "0.5em" }}
+                        />
+                        <p className="text-app-3/60 text-[10px] mt-1.5 text-center">Code expires in 10 minutes</p>
+                    </div>
+
+                    <AnimatePresence>
+                        {error && (
+                            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+                                <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-3 flex gap-2.5">
+                                    <AlertCircle className="h-4 w-4 text-red-400 flex-shrink-0 mt-0.5" />
+                                    <p className="text-red-300 text-xs leading-relaxed">{error}</p>
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+
+                    <PrimaryBtn type="submit" loading={verifying} disabled={code.length !== 6}>
+                        <Check className="h-4 w-4" /> Confirm Code
+                    </PrimaryBtn>
+                </form>
+
+                <div className="mt-5 text-center">
+                    <p className="text-app-3 text-xs mb-1">Didn't receive the code?</p>
+                    <button
+                        type="button"
+                        disabled={resendCooldown > 0 || sending}
+                        onClick={() => sendCode(email)}
+                        className="text-accent-app text-xs font-semibold hover:underline underline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity">
+                        {sending ? "Sending…" : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
+                    </button>
+                </div>
+            </>)}
+        </motion.div>
+    );
+}
+
 // ─── Creator signup ───────────────────────────────────────────────────────────
 
 const CREATOR_STEPS = ["Personal", "Identity", "Banking", "Content"];
 
-function CreatorSignupView({ onBack, onSuccess }) {
-    const [step, setStep]         = useState(0);
-    const [loading, setLoading]   = useState(false);
-    const [errors, setErrors]     = useState({});
-    const [bannerError, setBanner]= useState("");
-    const ipFetchedRef            = useRef(false);
-    const [ipStatus, setIpStatus] = useState(null);
+const CREATOR_STEPS_EMAIL  = ["Your Profile", "Phone Verification", "Set Password"];
+const CREATOR_STEPS_GOOGLE = ["Your Profile", "Phone Verification"];
 
-    // BVN/NIN government verification status
-    const [idVerified, setIdVerified] = useState({ status: null, message: "", name: "" });
-    const [verifying, setVerifying]   = useState(false);
+function CreatorSignupView({ onBack, onSuccess, prefillEmail = "", googleData = null }) {
+    const isGoogle = !!googleData;
+    const STEPS    = isGoogle ? CREATOR_STEPS_GOOGLE : CREATOR_STEPS_EMAIL;
 
-    // Social OAuth connection data keyed by platform
-    const [socialConnected, setSocialConnected] = useState({
-        tiktok: null, instagram: null, youtube: null, twitter: null,
-    });
+    const [step, setStep]             = useState(0);
+    const [loading, setLoading]       = useState(false);
+    const [errors, setErrors]         = useState({});
+    const [bannerError, setBanner]    = useState("");
+    const [showPw, setShowPw]         = useState(false);
+    const [showCPw, setShowCPw]       = useState(false);
+
+    // Phone OTP sub-state
+    const [phonePhase, setPhonePhase]     = useState("input"); // "input" | "verify" | "verified"
+    const [phoneCode, setPhoneCode]       = useState("");
+    const [sendingCode, setSendingCode]   = useState(false);
+    const [verifyingCode, setVerifyCode]  = useState(false);
+    const [codeError, setCodeError]       = useState("");
+    const [resendCooldown, setResend]     = useState(0);
 
     const [form, setForm] = useState({
-        firstName: "", middleName: "", lastName: "",
-        email: "", phone: "", dob: "",
-        state: "", verifMethod: "nin", bvn: "", nin: "",
-        bankName: "", accountNumber: "",
-        niche: "",
+        firstName:       googleData?.firstName || "",
+        lastName:        googleData?.lastName  || "",
+        email:           prefillEmail || googleData?.email || "",
+        phone:           "",
+        dob:             "",
+        state:           "",
+        password:        "",
+        confirmPassword: "",
+        auth_method:     isGoogle ? "google" : "email",
+        google_picture:  googleData?.picture  || null,
     });
-
-    // Derived read-only account name
-    const accountName = [form.firstName, form.lastName].filter(Boolean).join(" ");
 
     const set = useCallback((key) => (e) => {
         setForm(f => ({ ...f, [key]: e.target.value }));
@@ -628,149 +1005,101 @@ function CreatorSignupView({ onBack, onSuccess }) {
         setBanner("");
     }, []);
 
-    const setNum = useCallback((key, max) => (e) => {
-        const val = e.target.value.replace(/\D/g, "").slice(0, max);
-        setForm(f => ({ ...f, [key]: val }));
-        setErrors(prev => { const n = { ...prev }; delete n[key]; return n; });
-        if (key === "bvn" || key === "nin") setIdVerified({ status: null, message: "", name: "" });
-    }, []);
+    const setPhone = useCallback((e) => {
+        const val = e.target.value.replace(/\D/g, "").slice(0, 11);
+        setForm(f => ({ ...f, phone: val }));
+        setErrors(prev => { const n = { ...prev }; delete n.phone; return n; });
+        if (phonePhase !== "input") setPhonePhase("input"); // reset OTP if number changes
+    }, [phonePhase]);
 
-    const handleVerifyId = async () => {
-        const method = form.verifMethod;
-        const value  = method === "bvn" ? form.bvn : form.nin;
-        if (!value || value.length < 11) {
-            setErrors(e => ({ ...e, [method]: `Enter your full ${method.toUpperCase()} before verifying` }));
+    useEffect(() => {
+        if (resendCooldown <= 0) return;
+        const t = setTimeout(() => setResend(c => c - 1), 1000);
+        return () => clearTimeout(t);
+    }, [resendCooldown]);
+
+    const sendPhoneCode = async () => {
+        if (form.phone.length !== 11) { setErrors(e => ({ ...e, phone: "Enter your 11-digit phone number first." })); return; }
+        setSendingCode(true); setCodeError("");
+        const res = await apiSendPhoneOtp(form.phone, form.email);
+        setSendingCode(false);
+        if (!res.sent) { setCodeError(res.message); return; }
+        setPhoneCode(""); setPhonePhase("verify"); setResend(60);
+    };
+
+    const verifyPhoneCode = async () => {
+        if (phoneCode.trim().length !== 6) { setCodeError("Enter the 6-digit code."); return; }
+        setVerifyCode(true); setCodeError("");
+        const res = await apiVerifyPhoneOtp(form.phone, phoneCode.trim());
+        setVerifyCode(false);
+        if (!res.valid) { setCodeError(res.message); return; }
+        setPhonePhase("verified");
+    };
+
+    const doSubmit = async () => {
+        setLoading(true);
+        const result = await apiRegisterCreator(form, null);
+        setLoading(false);
+        if (!result.success) {
+            setBanner(result.message);
+            if (result.field === "phone") { setStep(1); setPhonePhase("input"); }
             return;
         }
-        setVerifying(true);
-        setIdVerified({ status: null, message: "", name: "" });
-        const res = await apiVerifyIdentity(method, value, form.phone);
-        setVerifying(false);
-        if (!res.ok) {
-            setIdVerified({ status: "fail", message: res.message, name: "" });
-            setErrors(e => ({ ...e, [method]: res.message }));
-        } else if (res.skipped) {
-            setIdVerified({ status: "skipped", message: res.message || "Verification service unavailable — proceeding.", name: "" });
-        } else {
-            setIdVerified({ status: "ok", message: "Identity verified successfully.", name: res.name || "" });
-        }
+        onSuccess("creator", form.email, null);
     };
-
-    const handleBankBlur = async () => {
-        if (!form.bankName || form.accountNumber.length !== 10) return;
-        const available = await apiCheckBankAccount(form.bankName, form.accountNumber);
-        if (!available) {
-            setErrors(e => ({ ...e, accountNumber: "This bank account is already registered with another creator." }));
-        }
-    };
-
-    // IP geo fetch on step 1
-    useEffect(() => {
-        if (step !== 1) return;
-        if (!ipFetchedRef.current) {
-            ipFetchedRef.current = true;
-            setIpStatus("loading");
-            fetchIPState().then(result => {
-                if (!result) { setIpStatus({ matches: null, detected: "" }); return; }
-                setIpStatus({ matches: stateMatchesIP(form.state, result.region), detected: result.region });
-            });
-        } else if (ipStatus && ipStatus !== "loading") {
-            setIpStatus(prev => ({ ...prev, matches: stateMatchesIP(form.state, prev.detected) }));
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [step, form.state]);
 
     const handleNext = async () => {
-        setBanner("");
-        const errs = validateCreatorStep(step, form);
-        if (Object.keys(errs).length > 0) { setErrors(errs); return; }
+        setBanner(""); setErrors({});
 
         if (step === 0) {
-            setLoading(true);
-            const dup = await checkCreatorDuplicates({
-                email: form.email, phone: form.phone,
-                firstName: form.firstName, lastName: form.lastName, dob: form.dob,
-            });
-            setLoading(false);
-            if (dup) {
-                if (dup.field === "identity") setBanner(dup.message);
-                else setErrors({ [dup.field]: dup.message });
+            const errs = {};
+            if (!form.firstName.trim()) errs.firstName = "First name is required.";
+            if (!form.lastName.trim())  errs.lastName  = "Last name is required.";
+            if (!form.dob) errs.dob = "Date of birth is required.";
+            else if (getAge(form.dob) < 15) errs.dob = "You must be at least 15 years old.";
+            if (!form.state) errs.state = "Please select your state.";
+            if (Object.keys(errs).length > 0) { setErrors(errs); return; }
+            setStep(1);
+
+        } else if (step === 1) {
+            if (phonePhase !== "verified") {
+                if (phonePhase === "input") setErrors({ phone: "Please verify your phone number to continue." });
+                else setCodeError("Please enter the code sent to your phone.");
                 return;
             }
-        }
+            if (isGoogle) { await doSubmit(); }
+            else { setStep(2); }
 
-        if (step === 1) {
-            if (!idVerified.status) {
-                setBanner("Please verify your identity using the Verify button before continuing.");
-                return;
-            }
-            if (idVerified.status === "fail") return;
-        }
-
-        if (step === 2) {
-            // Final bank uniqueness check before advancing
-            if (form.bankName && form.accountNumber.length === 10) {
-                setLoading(true);
-                const available = await apiCheckBankAccount(form.bankName, form.accountNumber);
-                setLoading(false);
-                if (!available) {
-                    setErrors({ accountNumber: "This bank account is already registered with another creator." });
-                    return;
-                }
-            }
-        }
-
-        if (step === 3) {
-            if (!hasSocial(socialConnected)) {
-                setErrors(e => ({ ...e, social: "Please link at least one social media account to continue." }));
-                return;
-            }
-        }
-
-        if (step < CREATOR_STEPS.length - 1) {
-            setStep(s => s + 1);
-            setErrors({});
-        } else {
-            setLoading(true);
-            // Populate form social handles from connected data
-            const socials = {};
-            for (const [key, data] of Object.entries(socialConnected)) {
-                if (data) socials[key] = data.username || data.displayName || "";
-            }
-            const result = await apiRegisterCreator({ ...form, ...socials }, socialConnected);
-            setLoading(false);
-            if (!result.success) {
-                if (result.field === "identity") setBanner(result.message);
-                else setErrors({ [result.field || "email"]: result.message });
-                return;
-            }
-            onSuccess("creator", form.email, {
-                email: form.email, firstName: form.firstName, lastName: form.lastName,
-                niche: form.niche, state: form.state, phone: form.phone,
-            });
+        } else if (step === 2) {
+            const errs = {};
+            if (!form.password || form.password.length < 8) errs.password = "Password must be at least 8 characters.";
+            if (form.password !== form.confirmPassword)      errs.confirmPassword = "Passwords do not match.";
+            if (Object.keys(errs).length > 0) { setErrors(errs); return; }
+            await doSubmit();
         }
     };
 
     const prev = () => {
         setBanner(""); setErrors({});
-        if (step > 0) setStep(s => s - 1); else onBack();
+        if (step > 0) { setStep(s => s - 1); if (step === 1) setPhonePhase("input"); }
+        else onBack();
     };
 
     return (
         <motion.div key="creator-signup" variants={SLIDE} initial="hidden" animate="visible" exit="exit">
-            {/* Step header */}
             <div className="flex items-center gap-3 mb-5">
                 <button onClick={prev} className="flex items-center gap-1.5 text-app-3 hover:text-app transition-colors text-sm flex-shrink-0" data-testid="auth-back-btn">
                     <ArrowLeft className="h-4 w-4" />
                 </button>
                 <div className="flex-1 min-w-0">
-                    <p className="text-app-3 text-xs uppercase tracking-[0.18em] font-bold">Creator Sign Up</p>
-                    <h3 className="font-heading text-xl font-bold tracking-tight text-app">{CREATOR_STEPS[step]}</h3>
+                    <p className="text-app-3 text-xs uppercase tracking-[0.18em] font-bold">
+                        Creator Sign Up {isGoogle && <span className="text-accent-app">· Google</span>}
+                    </p>
+                    <h3 className="font-heading text-xl font-bold tracking-tight text-app">{STEPS[step]}</h3>
                 </div>
-                <StepDots total={CREATOR_STEPS.length} current={step} />
+                <StepDots total={STEPS.length} current={step} />
             </div>
 
-            {/* Duplicate / identity banner */}
             <AnimatePresence>
                 {bannerError && (
                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="mb-4 overflow-hidden">
@@ -784,233 +1113,178 @@ function CreatorSignupView({ onBack, onSuccess }) {
 
             <AnimatePresence mode="wait">
 
-                {/* ── Step 0: Personal ── */}
+                {/* ── Step 0: Profile ── */}
                 {step === 0 && (
-                    <motion.div key="c0" variants={SLIDE} initial="hidden" animate="visible" exit="exit" className="grid gap-4">
+                    <motion.div key="cs0" variants={SLIDE} initial="hidden" animate="visible" exit="exit" className="grid gap-4">
+                        {isGoogle && (
+                            <div className="rounded-2xl border border-app bg-app-2/30 p-4 flex items-center gap-3">
+                                {googleData?.picture
+                                    ? <img src={googleData.picture} alt="" className="h-11 w-11 rounded-full object-cover flex-shrink-0" />
+                                    : <div className="h-11 w-11 rounded-full bg-accent-app/20 flex items-center justify-center flex-shrink-0 text-accent-app font-bold text-sm">
+                                        {(googleData?.firstName?.[0] || "G").toUpperCase()}
+                                      </div>
+                                }
+                                <div className="min-w-0">
+                                    <p className="text-app font-semibold text-sm truncate">{googleData?.name || `${googleData?.firstName} ${googleData?.lastName}`}</p>
+                                    <p className="text-app-3 text-xs truncate">{googleData?.email}</p>
+                                </div>
+                                <div className="ml-auto flex-shrink-0">
+                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold"
+                                        style={{ background: "color-mix(in srgb, var(--brand-accent) 10%, transparent)", color: "var(--brand-accent)" }}>
+                                        <Check className="h-3 w-3" /> Google
+                                    </div>
+                                </div>
+                            </div>
+                        )}
                         <div className="grid grid-cols-2 gap-3">
                             <FieldWrap label="First Name" icon={User} error={errors.firstName}>
-                                <TextInput icon={User} placeholder="Adaeze" value={form.firstName} onChange={set("firstName")} error={errors.firstName} data-testid="creator-first-name" />
+                                <TextInput icon={User} value={form.firstName} onChange={set("firstName")} error={errors.firstName} autoFocus={!isGoogle} />
                             </FieldWrap>
-                            <FieldWrap label="Middle Name" optional>
-                                <TextInput placeholder="Chisom" value={form.middleName} onChange={set("middleName")} />
+                            <FieldWrap label="Last Name" icon={User} error={errors.lastName}>
+                                <TextInput icon={User} value={form.lastName} onChange={set("lastName")} error={errors.lastName} />
                             </FieldWrap>
                         </div>
-                        <FieldWrap label="Last Name / Surname" icon={User} error={errors.lastName}>
-                            <TextInput icon={User} placeholder="Okafor" value={form.lastName} onChange={set("lastName")} error={errors.lastName} data-testid="creator-last-name" />
-                        </FieldWrap>
-                        <FieldWrap label="Email Address" icon={Mail} error={errors.email}>
-                            <TextInput icon={Mail} type="email" placeholder="you@example.com" value={form.email} onChange={set("email")} error={errors.email} data-testid="creator-email" />
-                        </FieldWrap>
-                        <FieldWrap label="Phone Number" icon={Phone} error={errors.phone}>
-                            <TextInput icon={Phone} inputMode="numeric" placeholder="08012345678"
-                                value={form.phone} onChange={setNum("phone", 11)} error={errors.phone}
-                                data-testid="creator-phone" suffix={form.phone ? `${form.phone.length}/11` : undefined} />
-                        </FieldWrap>
+                        {!isGoogle && (
+                            <FieldWrap label="Email Address" icon={Mail}>
+                                <TextInput icon={Mail} type="email" value={form.email} locked />
+                            </FieldWrap>
+                        )}
                         <FieldWrap label="Date of Birth" icon={Calendar} error={errors.dob}>
-                            <TextInput icon={Calendar} type="date" value={form.dob} onChange={set("dob")} error={errors.dob} max={maxDobDate()} data-testid="creator-dob" />
+                            <TextInput icon={Calendar} type="date" value={form.dob} onChange={set("dob")} error={errors.dob} max={maxDobDate()} />
                             {!errors.dob && <p className="text-app-3/60 text-[10px]">Minimum age: 15 years</p>}
                         </FieldWrap>
-                    </motion.div>
-                )}
-
-                {/* ── Step 1: Identity ── */}
-                {step === 1 && (
-                    <motion.div key="c1" variants={SLIDE} initial="hidden" animate="visible" exit="exit" className="grid gap-4">
-                        <FieldWrap label="State of Residence" icon={MapPin} error={errors.state}>
+                        <FieldWrap label="State of Residency" icon={MapPin} error={errors.state}>
                             <NativeSelect icon={MapPin} value={form.state} onChange={set("state")} placeholder="Select your state" error={errors.state}>
                                 {NIGERIAN_STATES.map(s => <option key={s} value={s}>{s}</option>)}
                             </NativeSelect>
                         </FieldWrap>
+                    </motion.div>
+                )}
 
-                        {/* IP badge */}
-                        {form.state && (
-                            <div className={`rounded-xl border p-3 flex items-start gap-2.5 -mt-1 ${
-                                ipStatus === "loading"       ? "bg-app-2/30 border-app" :
-                                ipStatus?.matches === true   ? "bg-accent-app/5 border-accent-app/20" :
-                                ipStatus?.matches === false  ? "bg-amber-500/5 border-amber-500/20" :
-                                                               "bg-app-2/30 border-app"}`}>
-                                {ipStatus === "loading"      ? <Loader2 className="h-3.5 w-3.5 text-app-3 animate-spin flex-shrink-0 mt-0.5" /> :
-                                 ipStatus?.matches === true  ? <Wifi className="h-3.5 w-3.5 text-accent-app flex-shrink-0 mt-0.5" /> :
-                                                               <WifiOff className="h-3.5 w-3.5 text-amber-400 flex-shrink-0 mt-0.5" />}
-                                <p className={`text-xs leading-relaxed ${
-                                    ipStatus?.matches === true  ? "text-accent-app/80" :
-                                    ipStatus?.matches === false ? "text-amber-300"    : "text-app-3"}`}>
-                                    {ipStatus === "loading"
-                                        ? "Verifying your location via IP address…"
-                                        : ipStatus?.matches === true
-                                            ? `IP location confirmed — your connection appears to be from ${ipStatus.detected}.`
-                                            : ipStatus?.matches === false
-                                                ? `Our records suggest your connection is from ${ipStatus.detected || "a different state"}. Please confirm your selection is correct.`
-                                                : "Location could not be verified. Please ensure your selected state is accurate."}
-                                </p>
+                {/* ── Step 1: Phone Verification ── */}
+                {step === 1 && (
+                    <motion.div key="cs1" variants={SLIDE} initial="hidden" animate="visible" exit="exit" className="grid gap-4">
+                        <div className="rounded-xl bg-app-2/30 border border-app p-3.5">
+                            <p className="text-app-3 text-xs leading-relaxed">
+                                We'll send a 6-digit code to your phone number to verify it's yours.{" "}
+                                <span className="text-app-3/60">(Code delivered via email in dev mode.)</span>
+                            </p>
+                        </div>
+
+                        <FieldWrap label="Phone Number" icon={Phone} error={errors.phone}>
+                            <div className="flex gap-2">
+                                <div className="flex-1">
+                                    <TextInput icon={Phone} inputMode="numeric" placeholder="08012345678"
+                                        value={form.phone} onChange={setPhone} error={errors.phone}
+                                        autoFocus locked={phonePhase === "verified"}
+                                        suffix={form.phone ? `${form.phone.length}/11` : undefined} />
+                                </div>
+                                {phonePhase !== "verified" && (
+                                    <button type="button" onClick={sendPhoneCode}
+                                        disabled={sendingCode || form.phone.length !== 11}
+                                        className="flex-shrink-0 h-12 px-4 rounded-xl text-xs font-semibold border transition-all
+                                            disabled:opacity-40 disabled:cursor-not-allowed"
+                                        style={{ borderColor: "var(--brand-accent)", color: "var(--brand-accent)",
+                                                 background: "color-mix(in srgb, var(--brand-accent) 8%, transparent)" }}>
+                                        {sendingCode ? <Loader2 className="h-4 w-4 animate-spin" /> : phonePhase === "verify" ? "Resend" : "Send Code"}
+                                    </button>
+                                )}
+                            </div>
+                        </FieldWrap>
+
+                        {phonePhase === "verified" && (
+                            <div className="rounded-xl bg-accent-app/8 border border-accent-app/25 p-3.5 flex items-center gap-3">
+                                <div className="h-6 w-6 rounded-full bg-accent-app/20 flex items-center justify-center flex-shrink-0">
+                                    <Check className="h-3.5 w-3.5 text-accent-app" strokeWidth={2.5} />
+                                </div>
+                                <div className="flex-1">
+                                    <p className="text-accent-app text-xs font-semibold">Phone verified</p>
+                                    <p className="text-app-3 text-[10px]">{form.phone}</p>
+                                </div>
+                                <button type="button" onClick={() => { setPhonePhase("input"); setPhoneCode(""); }}
+                                    className="text-app-3 text-[10px] underline underline-offset-2 hover:text-app">Change</button>
                             </div>
                         )}
 
-                        {/* BVN / NIN toggle */}
-                        <div>
-                            <p className="text-app-3 text-[11px] uppercase tracking-[0.18em] font-bold mb-2 flex items-center gap-1.5">
-                                <ShieldCheck className="h-3 w-3" /> Identity Verification
-                            </p>
-                            <div className="flex rounded-xl overflow-hidden border border-app mb-4">
-                                {["nin", "bvn"].map(m => (
-                                    <button key={m} type="button"
-                                        onClick={() => { setForm(f => ({ ...f, verifMethod: m, bvn: "", nin: "" })); setErrors(e => { const n={...e}; delete n.bvn; delete n.nin; return n; }); setIdVerified({ status: null, message: "", name: "" }); }}
-                                        className={`flex-1 h-10 text-sm font-semibold transition-all ${form.verifMethod === m ? "bg-accent-app text-on-accent" : "text-app-3 hover:text-app hover:bg-app-2/30"}`}
-                                        data-testid={`verif-method-${m}`}>
-                                        {m.toUpperCase()}
-                                    </button>
-                                ))}
-                            </div>
-                            {form.verifMethod === "nin" ? (
-                                <FieldWrap label="National Identification Number (NIN)" icon={CreditCard} error={errors.nin}>
-                                    <TextInput icon={CreditCard} inputMode="numeric" placeholder="11-digit NIN"
-                                        value={form.nin} onChange={setNum("nin", 11)} error={errors.nin}
-                                        data-testid="creator-nin" suffix={form.nin ? `${form.nin.length}/11` : undefined} />
-                                    {!errors.nin && <p className="text-app-3/60 text-[10px]">Must be exactly 11 digits</p>}
+                        {phonePhase === "verify" && (
+                            <div className="grid gap-3">
+                                <FieldWrap label="Verification Code">
+                                    <input type="text" inputMode="numeric" maxLength={6} placeholder="000000"
+                                        value={phoneCode}
+                                        onChange={e => { setPhoneCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setCodeError(""); }}
+                                        autoFocus
+                                        className={`${INPUT_BASE} ${codeError ? INPUT_ERROR : INPUT_NORMAL} text-center text-2xl font-bold tracking-[0.5em]`}
+                                    />
                                 </FieldWrap>
-                            ) : (
-                                <FieldWrap label="Bank Verification Number (BVN)" icon={Hash} error={errors.bvn}>
-                                    <TextInput icon={Hash} inputMode="numeric" placeholder="Up to 12-digit BVN"
-                                        value={form.bvn} onChange={setNum("bvn", 12)} error={errors.bvn}
-                                        data-testid="creator-bvn" suffix={form.bvn ? `${form.bvn.length}/12` : undefined} />
-                                    {!errors.bvn && <p className="text-app-3/60 text-[10px]">Numbers only — max 12 digits</p>}
-                                </FieldWrap>
-                            )}
-
-                            {/* Verify button + status */}
-                            {idVerified.status === "ok" ? (
-                                <div className="rounded-xl bg-accent-app/8 border border-accent-app/25 p-3 flex items-center gap-2.5">
-                                    <div className="h-5 w-5 rounded-full bg-accent-app/20 flex items-center justify-center flex-shrink-0">
-                                        <Check className="h-3 w-3 text-accent-app" strokeWidth={2.5} />
-                                    </div>
-                                    <div>
-                                        <p className="text-accent-app text-xs font-semibold">Identity Verified</p>
-                                        {idVerified.name && <p className="text-app-3 text-[10px]">{idVerified.name}</p>}
-                                    </div>
-                                </div>
-                            ) : idVerified.status === "skipped" ? (
-                                <div className="rounded-xl bg-amber-500/8 border border-amber-500/25 p-3 flex items-center gap-2.5">
-                                    <AlertTriangle className="h-4 w-4 text-amber-400 flex-shrink-0" />
-                                    <p className="text-amber-300 text-xs leading-relaxed">{idVerified.message}</p>
-                                </div>
-                            ) : idVerified.status === "fail" ? (
-                                <div className="rounded-xl bg-red-500/8 border border-red-500/25 p-3 flex items-center gap-2.5">
-                                    <AlertCircle className="h-4 w-4 text-red-400 flex-shrink-0" />
-                                    <p className="text-red-300 text-xs leading-relaxed">{idVerified.message}</p>
-                                </div>
-                            ) : (
-                                <button type="button" onClick={handleVerifyId} disabled={verifying}
-                                    className="w-full h-10 rounded-xl border border-accent-app/30 text-accent-app text-sm font-semibold hover:bg-accent-app/8 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
-                                    {verifying ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-                                    {verifying ? `Verifying ${form.verifMethod.toUpperCase()}…` : `Verify ${form.verifMethod.toUpperCase()} with Phone Number`}
+                                <AnimatePresence>
+                                    {codeError && (
+                                        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+                                            <div className="rounded-xl bg-red-500/10 border border-red-500/30 p-3 flex gap-2">
+                                                <AlertCircle className="h-4 w-4 text-red-400 flex-shrink-0 mt-0.5" />
+                                                <p className="text-red-300 text-xs">{codeError}</p>
+                                            </div>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                                <button type="button" onClick={verifyPhoneCode} disabled={verifyingCode || phoneCode.length !== 6}
+                                    className="w-full h-11 rounded-xl border border-accent-app/30 text-accent-app text-sm font-semibold
+                                        hover:bg-accent-app/8 transition-all flex items-center justify-center gap-2 disabled:opacity-40">
+                                    {verifyingCode ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                                    {verifyingCode ? "Verifying…" : "Verify Code"}
                                 </button>
-                            )}
-                        </div>
-
-                        <div className="rounded-xl bg-accent-app/5 border border-accent-app/15 p-3.5 flex gap-2.5">
-                            <div className="h-4 w-4 rounded-full bg-accent-app/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                <Check className="h-2.5 w-2.5 text-accent-app" />
+                                <div className="text-center">
+                                    <button type="button" disabled={resendCooldown > 0 || sendingCode}
+                                        onClick={sendPhoneCode}
+                                        className="text-app-3 text-xs hover:text-app disabled:opacity-40 disabled:cursor-not-allowed">
+                                        {sendingCode ? "Sending…" : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Didn't receive it? Resend"}
+                                    </button>
+                                </div>
                             </div>
-                            <p className="text-app-3 text-xs leading-relaxed">
-                                Your identity data is encrypted end-to-end and used only for payout verification. We never share it with third parties.
-                            </p>
-                        </div>
+                        )}
                     </motion.div>
                 )}
 
-                {/* ── Step 2: Banking ── */}
-                {step === 2 && (
-                    <motion.div key="c2" variants={SLIDE} initial="hidden" animate="visible" exit="exit" className="grid gap-4">
-                        <FieldWrap label="Bank Name" icon={Building2} error={errors.bankName}>
-                            <NativeSelect icon={Building2} value={form.bankName} onChange={set("bankName")} placeholder="Select your bank" error={errors.bankName}>
-                                {NIGERIAN_BANKS.map(b => <option key={b} value={b}>{b}</option>)}
-                            </NativeSelect>
-                        </FieldWrap>
-                        <FieldWrap label="Account Number (NUBAN)" icon={Hash} error={errors.accountNumber}>
-                            <TextInput icon={Hash} inputMode="numeric" placeholder="10-digit account number"
-                                value={form.accountNumber} onChange={setNum("accountNumber", 10)} error={errors.accountNumber}
-                                onBlur={handleBankBlur}
-                                data-testid="creator-account-number" suffix={form.accountNumber ? `${form.accountNumber.length}/10` : undefined} />
-                            {!errors.accountNumber && <p className="text-app-3/60 text-[10px]">Numbers only — must be exactly 10 digits</p>}
-                        </FieldWrap>
-                        <FieldWrap label="Account Name" icon={User}>
-                            <div className="relative">
-                                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-app-3 pointer-events-none" />
-                                <input
-                                    value={accountName || "Enter your first & last name above"}
-                                    readOnly
-                                    data-testid="creator-account-name"
-                                    className={`${INPUT_BASE} ${INPUT_LOCKED} pl-10 pr-3.5`}
-                                />
-                            </div>
-                            <p className="text-app-3/60 text-[10px]">Auto-filled from your name — cannot be edited</p>
-                        </FieldWrap>
+                {/* ── Step 2: Password (email flow only) ── */}
+                {step === 2 && !isGoogle && (
+                    <motion.div key="cs2" variants={SLIDE} initial="hidden" animate="visible" exit="exit" className="grid gap-4">
                         <div className="rounded-xl bg-app-2/30 border border-app p-3.5">
                             <p className="text-app-3 text-xs leading-relaxed">
-                                Payouts are sent to this account within <span className="text-accent-app font-semibold">48 hours</span> of each campaign cycle completing.
+                                Create a strong password for your ViewPay account. You'll use this together with your email to log in.
                             </p>
                         </div>
-                    </motion.div>
-                )}
-
-                {/* ── Step 3: Content ── */}
-                {step === 3 && (
-                    <motion.div key="c3" variants={SLIDE} initial="hidden" animate="visible" exit="exit" className="grid gap-4">
-                        <FieldWrap label="Primary Creator Niche" icon={Briefcase} error={errors.niche}>
-                            <NativeSelect icon={Briefcase} value={form.niche} onChange={set("niche")} placeholder="Select your niche" error={errors.niche}>
-                                {CREATOR_NICHES.map(n => <option key={n} value={n}>{n}</option>)}
-                            </NativeSelect>
-                            {!errors.niche && <p className="text-app-3/60 text-[10px]">Required — determines which campaigns you match with</p>}
+                        <FieldWrap label="Password" error={errors.password}>
+                            <div className="relative">
+                                <input type={showPw ? "text" : "password"} placeholder="Min. 8 characters"
+                                    value={form.password}
+                                    onChange={e => { set("password")(e); setErrors(p => { const n={...p}; delete n.password; delete n.confirmPassword; return n; }); }}
+                                    autoFocus
+                                    className={`${INPUT_BASE} ${errors.password ? INPUT_ERROR : INPUT_NORMAL} pl-3.5 pr-11`} />
+                                <button type="button" onClick={() => setShowPw(v => !v)}
+                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-app-3 hover:text-app transition-colors">
+                                    {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </button>
+                            </div>
                         </FieldWrap>
-
-                        {/* Social linking via OAuth */}
-                        <div>
-                            <div className="flex items-center justify-between mb-2">
-                                <p className="text-app-3 text-[11px] uppercase tracking-[0.18em] font-bold">
-                                    Connect Social Accounts
-                                </p>
-                                <span className="text-[10px] text-app-3/70">
-                                    {Object.values(socialConnected).filter(Boolean).length} / 4 connected
-                                </span>
+                        <FieldWrap label="Confirm Password" error={errors.confirmPassword}>
+                            <div className="relative">
+                                <input type={showCPw ? "text" : "password"} placeholder="Repeat password"
+                                    value={form.confirmPassword} onChange={set("confirmPassword")}
+                                    className={`${INPUT_BASE} ${errors.confirmPassword ? INPUT_ERROR : INPUT_NORMAL} pl-3.5 pr-11`} />
+                                <button type="button" onClick={() => setShowCPw(v => !v)}
+                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-app-3 hover:text-app transition-colors">
+                                    {showCPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </button>
                             </div>
-                            <AnimatePresence>
-                                {errors.social && (
-                                    <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                                        className="text-red-400 text-xs flex items-center gap-1 mb-2">
-                                        <AlertCircle className="h-3 w-3 flex-shrink-0" />
-                                        {errors.social}
-                                    </motion.p>
-                                )}
-                            </AnimatePresence>
-                            <div className="grid gap-2">
-                                {SOCIAL_PLATFORMS.map(({ key, label, Icon }) => (
-                                    <SocialConnectCard
-                                        key={key}
-                                        platform={label}
-                                        platformKey={key}
-                                        Icon={Icon}
-                                        connectedData={socialConnected[key]}
-                                        onConnected={(data) => {
-                                            setSocialConnected(s => ({ ...s, [key]: data }));
-                                            setErrors(prev => { const n = { ...prev }; delete n.social; return n; });
-                                        }}
-                                        onDisconnected={() => setSocialConnected(s => ({ ...s, [key]: null }))}
-                                    />
-                                ))}
-                            </div>
-                            <p className="text-app-3/60 text-[10px] mt-2">
-                                Connect via the platform app to verify your account and gather follower stats. At least 1 required.
-                            </p>
-                        </div>
+                        </FieldWrap>
                     </motion.div>
                 )}
             </AnimatePresence>
 
             <div className="mt-6">
                 <PrimaryBtn onClick={handleNext} loading={loading}>
-                    {step < CREATOR_STEPS.length - 1
+                    {step < STEPS.length - 1
                         ? <><span>Continue</span><ArrowRight className="h-4 w-4" /></>
-                        : <><span>Create My Account</span><Check className="h-4 w-4" /></>}
+                        : <><span>Create Account</span><Check className="h-4 w-4" /></>}
                 </PrimaryBtn>
             </div>
         </motion.div>
@@ -1021,13 +1295,13 @@ function CreatorSignupView({ onBack, onSuccess }) {
 
 const BRAND_STEPS = ["Company", "Business", "Contact"];
 
-function BrandSignupView({ onBack, onSuccess }) {
+function BrandSignupView({ onBack, onSuccess, prefillEmail = "", googleData = null }) {
     const [step, setStep]       = useState(0);
     const [loading, setLoading] = useState(false);
     const [form, setForm]       = useState({
         brandName: "", industry: "", website: "", socialHandle: "",
         rcNumber: "", tin: "", address: "", companySize: "",
-        contactName: "", contactEmail: "", contactPhone: "", contactRole: "", idType: "",
+        contactName: googleData?.name || "", contactEmail: prefillEmail || googleData?.email || "", contactPhone: "", contactRole: "", idType: "",
     });
 
     const set = useCallback((key) => (e) => setForm(f => ({ ...f, [key]: e.target.value })), []);
@@ -1175,18 +1449,27 @@ function SuccessView({ type, email, onDone }) {
 
 // ─── Main Modal ───────────────────────────────────────────────────────────────
 
-const ACTIVE_FORM_VIEWS = new Set(["creator", "brand"]);
+const ACTIVE_FORM_VIEWS = new Set(["creator", "brand", "creator-entry", "brand-entry"]);
 
 export default function AuthModal() {
     const { isOpen, initialView, closeAuth, loginCreator, loginBrand } = useAuthModal();
     const navigate = useNavigate();
-    const [view, setView]               = useState("welcome");
-    const [successType, setSuccessType] = useState(null);
-    const [successEmail, setSuccessEmail]= useState("");
-    const [showConfirm, setShowConfirm] = useState(false);
+    const [view, setView]                   = useState("welcome");
+    const [prevEntry, setPrevEntry]         = useState("welcome");
+    const [showConfirm, setShowConfirm]     = useState(false);
+    const [entryEmail, setEntryEmail]       = useState("");
+    const [googleData, setGoogleData]       = useState(null);
+    const [signupSuccessMsg, setSignupMsg]  = useState("");
 
     useEffect(() => {
-        if (isOpen) { setView(initialView); setSuccessType(null); setShowConfirm(false); }
+        if (isOpen) {
+            setView(initialView);
+            setSignupMsg("");
+            setShowConfirm(false);
+            if (initialView === "creator-entry") setPrevEntry("creator-entry");
+            else if (initialView === "brand-entry") setPrevEntry("brand-entry");
+            else setPrevEntry("welcome");
+        }
     }, [isOpen, initialView]);
 
     useEffect(() => {
@@ -1214,17 +1497,10 @@ export default function AuthModal() {
         navigate(type === "brand" ? "/dashboard/brand" : "/dashboard/creator");
     };
 
-    const handleSuccess = (type, email, userData) => {
-        setSuccessType(type);
-        setSuccessEmail(email || "");
-        setView("success");
-        if (type === "creator") loginCreator(userData || { email });
-        else loginBrand(userData || { email });
-    };
-
-    const handleDone = () => {
-        closeAuth();
-        navigate(successType === "brand" ? "/dashboard/brand" : "/dashboard/creator");
+    const handleSuccess = (type, email) => {
+        // Signup complete — route to login with a success notice
+        setSignupMsg("Account created! Please log in to continue.");
+        setView("login");
     };
 
     if (!isOpen) return null;
@@ -1272,12 +1548,31 @@ export default function AuthModal() {
                         {/* Content */}
                         <div className="relative px-6 py-6">
                             <AnimatePresence mode="wait">
-                                {view === "welcome"     && <WelcomeView onLogin={() => setView("login")} onSignup={() => setView("signup-type")} />}
-                                {view === "login"       && <LoginView onBack={() => setView("welcome")} onSignup={() => setView("signup-type")} onSuccess={handleLoginSuccess} />}
-                                {view === "signup-type" && <SignupTypeView onBack={() => setView("welcome")} onCreator={() => setView("creator")} onBrand={() => setView("brand")} />}
-                                {view === "creator"     && <CreatorSignupView onBack={() => setView("signup-type")} onSuccess={handleSuccess} />}
-                                {view === "brand"       && <BrandSignupView onBack={() => setView("signup-type")} onSuccess={handleSuccess} />}
-                                {view === "success"     && <SuccessView type={successType} email={successEmail} onDone={handleDone} />}
+                                {view === "welcome"        && <WelcomeView onLogin={() => setView("login")} onSignup={() => setView("signup-type")} />}
+                                {view === "login"          && <LoginView onBack={() => setView(prevEntry)} onSignup={() => setView("signup-type")} onSuccess={handleLoginSuccess} signupSuccessMsg={signupSuccessMsg} />}
+                                {view === "signup-type"    && <SignupTypeView onBack={() => setView("welcome")} onCreator={() => { setPrevEntry("creator-entry"); setView("creator-entry"); }} onBrand={() => { setPrevEntry("brand-entry"); setView("brand-entry"); }} />}
+                                {view === "creator-entry"  && (
+                                    <AuthEntryView
+                                        type="creator"
+                                        onBack={() => setView("signup-type")}
+                                        onLogin={() => { setPrevEntry("creator-entry"); setView("login"); }}
+                                        onContinue={(email) => { setEntryEmail(email); setGoogleData(null); setView("creator"); }}
+                                        onGoogleSuccess={(data) => { setEntryEmail(data.email); setGoogleData(data); setView("creator"); }}
+                                        onGoogleLogin={handleLoginSuccess}
+                                    />
+                                )}
+                                {view === "brand-entry"    && (
+                                    <AuthEntryView
+                                        type="brand"
+                                        onBack={() => setView("signup-type")}
+                                        onLogin={() => { setPrevEntry("brand-entry"); setView("login"); }}
+                                        onContinue={(email) => { setEntryEmail(email); setGoogleData(null); setView("brand"); }}
+                                        onGoogleSuccess={(data) => { setEntryEmail(data.email); setGoogleData(data); setView("brand"); }}
+                                        onGoogleLogin={handleLoginSuccess}
+                                    />
+                                )}
+                                {view === "creator"        && <CreatorSignupView onBack={() => setView("creator-entry")} onSuccess={handleSuccess} prefillEmail={entryEmail} googleData={googleData} />}
+                                {view === "brand"          && <BrandSignupView onBack={() => setView("brand-entry")} onSuccess={handleSuccess} prefillEmail={entryEmail} googleData={googleData} />}
                             </AnimatePresence>
                         </div>
 

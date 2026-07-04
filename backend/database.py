@@ -1,47 +1,41 @@
 from __future__ import annotations
 import os
-from typing import Optional
-from motor.motor_asyncio import AsyncIOMotorClient
+import aiomysql
 from dotenv import load_dotenv
 
 load_dotenv()
 
-MONGODB_URL = os.getenv("MONGODB_URL", "")
-DB_NAME = "viewpay_africa"
+MYSQL_HOST     = os.getenv("MYSQL_HOST", "127.0.0.1")
+MYSQL_PORT     = int(os.getenv("MYSQL_PORT", "8889"))
+MYSQL_USER     = os.getenv("MYSQL_USER", "root")
+MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "root")
+MYSQL_DB       = os.getenv("MYSQL_DB", "viewpay_africa")
 
-_client: Optional[AsyncIOMotorClient] = None
-
-
-def get_client() -> AsyncIOMotorClient:
-    global _client
-    if _client is None:
-        if not MONGODB_URL:
-            raise RuntimeError(
-                "MONGODB_URL is not set. "
-                "Add it to backend/.env — see .env.example for details."
-            )
-        _client = AsyncIOMotorClient(MONGODB_URL)
-    return _client
+_pool: aiomysql.Pool | None = None
 
 
-def get_db():
-    return get_client()[DB_NAME]
+async def get_pool() -> aiomysql.Pool:
+    global _pool
+    if _pool is None:
+        _pool = await aiomysql.create_pool(
+            host=MYSQL_HOST,
+            port=MYSQL_PORT,
+            user=MYSQL_USER,
+            password=MYSQL_PASSWORD,
+            db=MYSQL_DB,
+            autocommit=True,
+            charset="utf8mb4",
+            cursorclass=aiomysql.DictCursor,
+        )
+    return _pool
 
 
 async def init_indexes() -> None:
-    """Create unique indexes on first startup."""
-    db = get_db()
-    # Personal uniqueness
-    await db.creators.create_index("email",    unique=True)
-    await db.creators.create_index("phone",    unique=True)
-    # Government ID uniqueness (stored as HMAC hash, never raw)
-    await db.creators.create_index("bvn_hash", unique=True, sparse=True)
-    await db.creators.create_index("nin_hash", unique=True, sparse=True)
-    # Bank account uniqueness per account
-    await db.creators.create_index(
-        [("bankName", 1), ("accountNumber", 1)],
-        unique=True,
-        name="bank_account_unique",
-    )
-    await db.brands.create_index("contactEmail", unique=True)
-    print("[DB] Indexes ensured.")
+    """Verify MySQL connection and tables exist on startup."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute("SELECT COUNT(*) as n FROM creators")
+            await cur.execute("SELECT COUNT(*) as n FROM brands")
+            await cur.execute("SELECT COUNT(*) as n FROM admins")
+    print(f"[DB] MySQL connected — {MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DB}")

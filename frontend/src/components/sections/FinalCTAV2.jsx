@@ -71,7 +71,7 @@ export default function FinalCTAV2() {
                         </p>
                         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
                             <button
-                                onClick={() => openAuth("welcome")}
+                                onClick={() => openAuth(isBrand ? "brand-entry" : "creator-entry")}
                                 data-testid="final-cta-primary"
                                 className="group inline-flex items-center gap-2 px-8 py-4 rounded-full bg-accent-app text-on-accent font-bold text-base hover:bg-accent-app-hover transition-all hover:scale-[1.03] accent-glow"
                             >

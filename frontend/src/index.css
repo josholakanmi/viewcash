@@ -223,6 +223,97 @@
         text-wrap: balance;
     }
 
+    /* ── Admin pages — dark mode (default) ── */
+    .admin-theme {
+        color-scheme: dark;
+        --bg-main:              #03140c;
+        --bg-secondary:         #051a11;
+        --bg-tertiary:          #082418;
+        --brand-primary:        #0a704e;
+        --brand-primary-hover:  #0c8a60;
+        --brand-secondary:      #06402b;
+        --brand-accent:         #ccff00;
+        --brand-accent-hover:   #b3e600;
+        --surface-card:         #0a1f16;
+        --text-primary:         #ffffff;
+        --text-secondary:       #b0c4b9;
+        --text-tertiary:        #7a998b;
+        --border-subtle:        rgba(255,255,255,0.08);
+        --border-strong:        rgba(255,255,255,0.18);
+        --on-accent:            #03140c;
+        --shimmer-1:            rgba(204,255,0,0.4);
+        --shimmer-2:            rgba(10,112,78,0.5);
+        --ui-input-bg:          rgba(255,255,255,0.05);
+        --ui-input-bg-hover:    rgba(255,255,255,0.08);
+        --ui-input-border:      rgba(255,255,255,0.10);
+        --ui-overlay-bg:        rgba(3,20,12,0.88);
+        --ui-card-bg:           linear-gradient(160deg,#061a12 0%,#03140c 60%,#061a12 100%);
+        --ui-close-confirm-bg:  linear-gradient(160deg,rgba(6,26,18,0.98) 0%,rgba(3,20,12,0.99) 100%);
+        --ui-border:            rgba(255,255,255,0.08);
+        /* shadcn tokens */
+        --background:           150 65% 4%;
+        --foreground:           0 0% 100%;
+        --card:                 152 41% 8%;
+        --card-foreground:      0 0% 100%;
+        --primary:              158 84% 24%;
+        --primary-foreground:   0 0% 100%;
+        --accent:               72 100% 50%;
+        --accent-foreground:    150 65% 4%;
+        --muted:                150 30% 12%;
+        --muted-foreground:     138 13% 73%;
+        --border:               0 0% 100% / 0.08;
+        --ring:                 72 100% 50%;
+        --radius:               1rem;
+        min-height: 100vh;
+        background-color: var(--bg-main);
+        color: var(--text-primary);
+    }
+
+    /* ── Admin pages — light mode (triggered by html[data-theme="light"]) ── */
+    :root[data-theme="light"] .admin-theme {
+        color-scheme: light;
+        --bg-main:              #f4f7f5;
+        --bg-secondary:         #eaf0ec;
+        --bg-tertiary:          #dde8e1;
+        --brand-primary:        #0a704e;
+        --brand-primary-hover:  #0c8a60;
+        --brand-secondary:      #d4ede2;
+        --brand-accent:         #5c9e00;
+        --brand-accent-hover:   #4e8800;
+        --surface-card:         #ffffff;
+        --text-primary:         #03140c;
+        --text-secondary:       #2d5c42;
+        --text-tertiary:        #5a8070;
+        --border-subtle:        rgba(0,0,0,0.08);
+        --border-strong:        rgba(0,0,0,0.16);
+        --on-accent:            #ffffff;
+        --shimmer-1:            rgba(92,158,0,0.25);
+        --shimmer-2:            rgba(10,112,78,0.2);
+        --ui-input-bg:          #ffffff;
+        --ui-input-bg-hover:    #f4f7f5;
+        --ui-input-border:      rgba(0,0,0,0.12);
+        --ui-overlay-bg:        rgba(244,247,245,0.92);
+        --ui-card-bg:           #ffffff;
+        --ui-close-confirm-bg:  #ffffff;
+        --ui-border:            rgba(0,0,0,0.08);
+        /* shadcn tokens */
+        --background:           150 20% 97%;
+        --foreground:           150 65% 4%;
+        --card:                 0 0% 100%;
+        --card-foreground:      150 65% 4%;
+        --primary:              158 84% 24%;
+        --primary-foreground:   0 0% 100%;
+        --accent:               90 100% 31%;
+        --accent-foreground:    0 0% 100%;
+        --muted:                150 15% 92%;
+        --muted-foreground:     150 20% 35%;
+        --border:               0 0% 0% / 0.08;
+        --ring:                 90 100% 31%;
+        --radius:               1rem;
+        background-color: var(--bg-main);
+        color: var(--text-primary);
+    }
+
     /* Themeable color utilities — reflect current mode automatically */
     .bg-app {
         background-color: var(--bg-main);

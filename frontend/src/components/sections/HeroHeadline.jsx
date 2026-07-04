@@ -18,13 +18,13 @@ export default function HeroHeadline({ line1, line2, preWord, accentWord, testId
     return (
         <h1
             data-testid={testId}
-            className="font-heading text-app text-[44px] leading-[1] sm:text-6xl md:text-7xl lg:text-[7.5rem] font-extrabold tracking-tighter text-balance"
+            className="font-heading text-app text-[35px] leading-[1] sm:text-[48px] md:text-[58px] lg:text-[96px] font-extrabold tracking-tighter text-balance"
         >
             <motion.span
                 initial={HIDDEN}
                 animate={SHOWN}
                 transition={T_1}
-                className="block"
+                className="block whitespace-nowrap"
             >
                 {line1}
             </motion.span>
@@ -32,7 +32,7 @@ export default function HeroHeadline({ line1, line2, preWord, accentWord, testId
                 initial={HIDDEN}
                 animate={SHOWN}
                 transition={T_2}
-                className="block"
+                className="block whitespace-nowrap"
             >
                 {line2}
             </motion.span>
@@ -40,7 +40,7 @@ export default function HeroHeadline({ line1, line2, preWord, accentWord, testId
                 initial={HIDDEN}
                 animate={SHOWN}
                 transition={T_3}
-                className="block"
+                className="block whitespace-nowrap"
             >
                 <span className="text-app">{preWord}</span>
                 <span className="relative inline-block">

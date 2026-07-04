@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
     LayoutDashboard, Megaphone, Banknote, Share2, Settings,
     Sun, Moon, Bell, LogOut, Menu, X, ChevronRight,
-    Eye, Music, Instagram, Youtube, Twitter,
+    Eye, Music, Instagram, Youtube, Twitter, Facebook,
     Clock, CheckCircle2, Plus, Wallet, BarChart2,
     TrendingUp, AlertCircle, ExternalLink, ArrowUpRight,
     Info, BookOpen, ShieldCheck, FileText,
@@ -21,7 +21,7 @@ const NAV = [
     { id: "settings",  label: "Settings",         Icon: Settings },
 ];
 
-const PLATFORM_ICONS = { tiktok: Music, instagram: Instagram, youtube: Youtube, twitter: Twitter };
+const PLATFORM_ICONS = { tiktok: Music, instagram: Instagram, youtube: Youtube, twitter: Twitter, facebook: Facebook };
 
 function StatCard({ label, value, sub, Icon, accent }) {
     return (
@@ -241,7 +241,7 @@ export default function CreatorDashboard() {
                                     <StatCard label="Total Views" value="0" sub="Lifetime verified" Icon={Eye} accent="Campaigns pending" />
                                     <StatCard label="Earnings" value="₦0" sub="All-time (85% share)" Icon={Wallet} accent="Payouts on approval" />
                                     <StatCard label="Campaigns" value="0" sub="Active" Icon={Megaphone} accent="Opens after review" />
-                                    <StatCard label="Platforms" value={linkedCount > 0 ? linkedCount : "0"} sub={`of 4 connected`} Icon={Share2} />
+                                    <StatCard label="Platforms" value={linkedCount > 0 ? linkedCount : "0"} sub={`of 5 connected`} Icon={Share2} />
                                 </div>
 
                                 <div className="bg-surface border border-app rounded-2xl p-6">
@@ -268,7 +268,7 @@ export default function CreatorDashboard() {
                                         </div>
                                         {linkedCount === 0 ? (
                                             <EmptyState icon={Share2} title="No accounts linked"
-                                                desc="Connect TikTok, Instagram, YouTube or Twitter to get matched with campaigns. No follower minimum required."
+                                                desc="Connect TikTok, Instagram, Facebook, YouTube or X to get matched with campaigns. No follower minimum required."
                                                 action={<><Plus className="h-3.5 w-3.5" />Connect Account</>}
                                                 onAction={() => setActiveNav("socials")} />
                                         ) : (
@@ -444,15 +444,16 @@ export default function CreatorDashboard() {
                                     <p className="text-app-2 text-sm mt-0.5">Connect your platforms to get matched with brand campaigns.</p>
                                 </div>
 
-                                {linkedCount < 4 && (
+                                {linkedCount < 5 && (
                                     <InfoBanner>
-                                        <strong className="text-app">Connect all 4 platforms</strong> to unlock significantly more campaign matches. ViewPay has <strong className="text-app">no follower minimum</strong> — any account size qualifies.
+                                        <strong className="text-app">Connect all 5 platforms</strong> to unlock significantly more campaign matches. ViewPay has <strong className="text-app">no follower minimum</strong> — any account size qualifies.
                                     </InfoBanner>
                                 )}
 
                                 {[
                                     { key: "tiktok",    label: "TikTok",      Icon: Music },
                                     { key: "instagram", label: "Instagram",   Icon: Instagram },
+                                    { key: "facebook",  label: "Facebook",    Icon: Facebook },
                                     { key: "youtube",   label: "YouTube",     Icon: Youtube },
                                     { key: "twitter",   label: "X / Twitter", Icon: Twitter },
                                 ].map(({ key, label, Icon }) => {

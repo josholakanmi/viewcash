@@ -131,6 +131,7 @@ export default function VerificationMethodologyPage() {
                                 ["TikTok", "Any duration (platform counts even 1-second plays)", "Minimum 3 seconds of actual watch time required"],
                                 ["Instagram Reels", "3 seconds (Meta standard)", "Cross-checked with engagement velocity for anomalies"],
                                 ["Instagram Feed", "3 seconds", "Slower platform API — 6-hour verification delay applied"],
+                                ["Facebook Reels/Video", "3 seconds continuous play (Meta standard)", "Unique-viewer deduplication via Meta Graph API; reaction velocity analysed"],
                                 ["YouTube Shorts", "Platform applies own filter", "ViewPay applies deduplication across mobile and desktop"],
                                 ["YouTube (long-form)", "30 seconds", "Watch-time histogram cross-validation where API permits"],
                                 ["X (Twitter)", "2 seconds + 50% in viewport", "View velocity analysis; X data treated as indicative only"],
@@ -172,6 +173,7 @@ export default function VerificationMethodologyPage() {
                 <DocH3>Version history</DocH3>
                 <div className="space-y-3 mt-2">
                     {[
+                        { version: "v2.2", date: "May 2026", change: "Added Facebook Reels/Video support. Updated platform min watch-time table with Meta Graph API integration." },
                         { version: "v2.1", date: "May 2026", change: "Added X (Twitter) view velocity module. Updated platform min watch-time table." },
                         { version: "v2.0", date: "Jan 2026", change: "Introduced anomaly scoring system (0–100 scale). Replaced binary pass/fail bot filter." },
                         { version: "v1.0", date: "Sep 2025", change: "Initial methodology published at platform launch." },

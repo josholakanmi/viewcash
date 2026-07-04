@@ -1,105 +1,109 @@
 """
-Seed two test accounts (creator + brand) directly into MongoDB.
+Seed test creator + brand accounts into MySQL (viewpay_africa).
 Run from the backend/ directory:  python3 seed_test_accounts.py
+
+Reads credentials from environment variables — never hardcode them here.
+Set these in your shell before running:
+
+    export TEST_CREATOR_EMAIL="creator@yourdomain.com"
+    export TEST_CREATOR_PASSWORD="strong-password"
+    export TEST_BRAND_EMAIL="brand@yourdomain.com"
+    export TEST_BRAND_PASSWORD="strong-password"
 """
-import os, sys
+import os, sys, json
 from datetime import datetime, timezone
 
 import bcrypt
-from pymongo import MongoClient
+import aiomysql
+import asyncio
 from dotenv import load_dotenv
 
 load_dotenv()
 
-MONGODB_URL = os.getenv("MONGODB_URL", "")
-if not MONGODB_URL:
-    sys.exit("❌  MONGODB_URL not set in .env")
-
-DB_NAME = "viewpay_africa"
+MYSQL_HOST     = os.getenv("MYSQL_HOST", "127.0.0.1")
+MYSQL_PORT     = int(os.getenv("MYSQL_PORT", "8889"))
+MYSQL_USER     = os.getenv("MYSQL_USER", "root")
+MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "root")
+MYSQL_DB       = os.getenv("MYSQL_DB", "viewpay_africa")
 
 def _hash(pw: str) -> str:
-    return bcrypt.hashpw(pw.encode(), bcrypt.gensalt()).decode()
+    return bcrypt.hashpw(pw.encode(), bcrypt.gensalt(12)).decode()
 
-client = MongoClient(MONGODB_URL, serverSelectionTimeoutMS=8000)
-db = client[DB_NAME]
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
-# ── Verify connection ──────────────────────────────────────────────────────────
-try:
-    client.admin.command("ping")
-    print("✅  Connected to MongoDB Atlas")
-except Exception as e:
-    sys.exit(f"❌  Cannot reach MongoDB: {e}")
 
-# ── Creator ────────────────────────────────────────────────────────────────────
-CREATOR_EMAIL = "adaeze@viewpayafrica.com"
-CREATOR_PW    = "Creator123!"
+async def seed():
+    creator_email = os.getenv("TEST_CREATOR_EMAIL", "")
+    creator_pw    = os.getenv("TEST_CREATOR_PASSWORD", "")
+    brand_email   = os.getenv("TEST_BRAND_EMAIL", "")
+    brand_pw      = os.getenv("TEST_BRAND_PASSWORD", "")
 
-# Remove any stale copies (email, old test domains, phone)
-db.creators.delete_many({"$or": [
-    {"email": CREATOR_EMAIL},
-    {"email": "creator@viewpay.test"},
-    {"phone": "08012345678"},
-]})
+    missing = []
+    if not creator_email or not creator_pw: missing.append("TEST_CREATOR_EMAIL / TEST_CREATOR_PASSWORD")
+    if not brand_email   or not brand_pw:   missing.append("TEST_BRAND_EMAIL / TEST_BRAND_PASSWORD")
+    if missing:
+        sys.exit("Missing env vars:\n  " + "\n  ".join(missing))
 
-db.creators.insert_one({
-    "firstName":       "Adaeze",
-    "middleName":      "Chisom",
-    "lastName":        "Okafor",
-    "firstName_lower": "adaeze",
-    "lastName_lower":  "okafor",
-    "email":           CREATOR_EMAIL,
-    "phone":           "08012345678",
-    "dob":             "1998-05-15",
-    "state":           "Lagos",
-    "verifMethod":     "nin",
-    "nin":             "•••••••1234",
-    "bankName":        "Guaranty Trust Bank (GTBank)",
-    "accountNumber":   "0123456789",
-    "niche":           "Comedy & Skits",
-    "tiktok":          "@adaeze_comedy",
-    "instagram":       "@adaeze_official",
-    "youtube":         None,
-    "twitter":         "@adaeze_ng",
-    "social_analytics": {
-        "tiktok":    {"username": "@adaeze_comedy",   "followers": 24500, "videos": 87,   "manual": False},
-        "instagram": {"username": "@adaeze_official", "followers": 12300, "manual": False},
-        "twitter":   {"username": "@adaeze_ng",       "followers": 5200,  "tweets": 1430, "manual": False},
-    },
-    "status":          "approved",
-    "password_hash":   _hash(CREATOR_PW),
-    "createdAt":       datetime.now(timezone.utc),
-})
-print(f"✅  Creator  →  {CREATOR_EMAIL}  /  {CREATOR_PW}")
+    conn = await aiomysql.connect(
+        host=MYSQL_HOST, port=MYSQL_PORT,
+        user=MYSQL_USER, password=MYSQL_PASSWORD,
+        db=MYSQL_DB, charset="utf8mb4",
+        cursorclass=aiomysql.DictCursor,
+    )
+    print(f"Connected to MySQL {MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DB}")
 
-# Clean up any old .test emails too
-db.creators.delete_one({"email": "creator@viewpay.test"})
-db.brands.delete_one({"contactEmail": "brand@viewpay.test"})
+    async with conn.cursor() as cur:
+        # ── Creator ───────────────────────────────────────────────────────────
+        await cur.execute("SELECT id FROM creators WHERE email = %s LIMIT 1", (creator_email.lower(),))
+        if await cur.fetchone():
+            print(f"  Skipped   Creator  {creator_email}  (already exists)")
+        else:
+            analytics = json.dumps({
+                "tiktok":    {"followers": 0, "videos": 0,  "manual": True},
+                "instagram": {"followers": 0, "manual": True},
+                "twitter":   {"followers": 0, "tweets": 0,  "manual": True},
+            })
+            await cur.execute(
+                """INSERT INTO creators
+                   (firstName, lastName, firstName_lower, lastName_lower,
+                    email, phone, dob, state, verifMethod,
+                    bankName, accountNumber, niche,
+                    social_analytics, password_hash, status, createdAt)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                """,
+                ("Test", "Creator", "test", "creator",
+                 creator_email.lower(), "00000000000",
+                 "1990-01-01", "Lagos", "nin",
+                 "Guaranty Trust Bank (GTBank)", "0000000000", "Comedy & Skits",
+                 analytics, _hash(creator_pw), "approved", _now())
+            )
+            await conn.commit()
+            print(f"  Inserted  Creator  {creator_email}")
 
-# ── Brand ──────────────────────────────────────────────────────────────────────
-BRAND_EMAIL = "testbrand@viewpayafrica.com"
-BRAND_PW    = "Brand123!"
+        # ── Brand ─────────────────────────────────────────────────────────────
+        await cur.execute("SELECT id FROM brands WHERE contactEmail = %s LIMIT 1", (brand_email.lower(),))
+        if await cur.fetchone():
+            print(f"  Skipped   Brand    {brand_email}  (already exists)")
+        else:
+            await cur.execute(
+                """INSERT INTO brands
+                   (brandName, industry, rcNumber, tin, address, companySize,
+                    contactName, contactEmail, contactPhone, contactRole,
+                    idType, password_hash, status, createdAt)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                """,
+                ("Test Brand", "Other", "RC 0000000", "00000000000",
+                 "Lagos, Nigeria", "1–10 employees",
+                 "Test Contact", brand_email.lower(), "00000000000", "Marketing",
+                 "National Identity Number (NIN)", _hash(brand_pw), "approved", _now())
+            )
+            await conn.commit()
+            print(f"  Inserted  Brand    {brand_email}")
 
-db.brands.delete_one({"contactEmail": BRAND_EMAIL})
+    conn.close()
+    print("\nDone. Log in at http://localhost:3006")
 
-db.brands.insert_one({
-    "brandName":    "TestBrand Lagos",
-    "industry":     "FMCG / Consumer Goods",
-    "website":      "https://testbrand.ng",
-    "socialHandle": "@testbrand_ng",
-    "rcNumber":     "RC 1234567",
-    "tin":          "12345678901",
-    "address":      "15 Admiralty Way, Lekki Phase 1, Lagos",
-    "companySize":  "51–200 employees",
-    "contactName":  "Chidi Okeke",
-    "contactEmail": BRAND_EMAIL,
-    "contactPhone": "08098765432",
-    "contactRole":  "Marketing Director",
-    "idType":       "National Identity Number (NIN)",
-    "status":       "approved",
-    "password_hash": _hash(BRAND_PW),
-    "createdAt":    datetime.now(timezone.utc),
-})
-print(f"✅  Brand    →  {BRAND_EMAIL}  /  {BRAND_PW}")
 
-client.close()
-print("\nDone. You can now log in at http://localhost:3000")
+if __name__ == "__main__":
+    asyncio.run(seed())
