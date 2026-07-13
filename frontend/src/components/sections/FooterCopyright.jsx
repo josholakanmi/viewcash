@@ -5,7 +5,7 @@ export default function FooterCopyright() {
     return (
         <div className="mt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-app-3">
             <div>
-                © {new Date().getFullYear()} ViewPay Africa · A Yosh Digitals
+                © {new Date().getFullYear()} Viewly Africa · A Yosh Digitals
                 venture · Lagos, Nigeria
             </div>
             <CityTime />

@@ -50,6 +50,22 @@
 - Full single-page React redesign with 14 sections, dark deep-green + lime palette, interactive widgets, animations
 - Code-quality fixes: hook deps via useCallback/useRef, stable keys, inline motion → module-level constants, nested ternary → helper, FAQAndContact split into FAQ + Contact
 
+## What's Been Implemented (2026-01)
+### Iteration 3 (this session — Viewly Africa PRD v2.0 alignment)
+- **Global rebrand** ViewPay → Viewly Africa across every frontend file (118 → 0 references). LocalStorage keys migrated (`viewpay-*` → `viewly-*`), email domains updated to `@viewlyafrica.com`.
+- **Hero redesign** with new `HeroMediaPanel`:
+  - Contextual primary image (creator = phone/social apps; brand = analytics dashboard) with **Ken-Burns animation** (18s slow scale/pan)
+  - **Themed gradient + vignette + noise overlays** so the visual sits inside the mode palette
+  - **Animated scan-line** for a live-console feel
+  - **Corner Giphy .gif insert** as a "Recording / Feed · live" widget (satisfies the "add GIF files" ask reliably even when contextual GIFs aren't discoverable)
+  - **3 floating dashboard badges** that overflow the panel for depth — creator: Viewly Score (animated SVG ring), Payout ticker, Verified-views count; brand: Bot-audit passed, Live-campaign CPM, ROI-vs-Meta pill
+  - Layout re-split 7/5 with headline + sub + CTAs on the left, media panel on the right
+- **Three new PRD-driven homepage sections** (all mode-aware):
+  - `(01) ViewlyScoreShowcase` — the "growth engine". Animated SVG score ring at 87, 3 weighted metric bars, 3 supporting stat cards, dual CTA (get score / how it's built)
+  - `(02) VerifiedVsFakeReach` — side-by-side "Raw platform count" (red, 1.24M) vs "Viewly Verified" (accent, 508k) with 5 items each and an animated bar-gap chart
+  - `(03) DashboardPreview` — full dashboard-grade UI mock with browser chrome, sidebar, KPI cards, animated sparkline, per-platform bar chart, live campaign table, verified-clip row. Opens the demo (`/creator-dashboard` or `/brand-dashboard`)
+- HomePage flow: Hero → PartnerMarquee → ViewlyScoreShowcase → VerifiedVsFakeReach → EarningsCalculatorV2 → DashboardPreview → mode-specific deep section → Testimonials → FinalCTAV2
+
 ### Iteration 2 (this session)
 - Multi-page restructure: 4 routes via react-router-dom
 - ModeContext provider + localStorage persistence

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-const STORAGE_KEY = "viewpay-theme";
+const STORAGE_KEY = "viewly-theme";
 const ThemeContext = createContext(null);
 
 function readTheme() {

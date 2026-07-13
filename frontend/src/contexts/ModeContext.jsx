@@ -7,7 +7,7 @@ import {
     useState,
 } from "react";
 
-const STORAGE_KEY = "viewpay-mode";
+const STORAGE_KEY = "viewly-mode";
 const VALID_MODES = Object.freeze(["creator", "brand"]);
 const ModeContext = createContext(null);
 

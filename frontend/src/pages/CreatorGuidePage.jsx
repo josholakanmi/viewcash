@@ -32,7 +32,7 @@ const STEPS = [
         icon: Video,
         step: "03",
         title: "Post your content",
-        body: "Create original content following the brand brief. Post it publicly on your linked platform and submit the content link through your ViewPay dashboard within the campaign window.",
+        body: "Create original content following the brand brief. Post it publicly on your linked platform and submit the content link through your Viewly dashboard within the campaign window.",
     },
     {
         icon: ShieldCheck,
@@ -51,7 +51,7 @@ const STEPS = [
 const FAQS = [
     {
         q: "Do I need a minimum number of followers?",
-        a: "No. ViewPay Africa has zero follower minimum. What matters is verified view count on your content, not your follower size. A creator with 500 followers can out-earn one with 50,000 if their content gets more genuine views.",
+        a: "No. Viewly Africa has zero follower minimum. What matters is verified view count on your content, not your follower size. A creator with 500 followers can out-earn one with 50,000 if their content gets more genuine views.",
     },
     {
         q: "Which platforms are supported?",
@@ -59,7 +59,7 @@ const FAQS = [
     },
     {
         q: "What is CPM and how is my earning calculated?",
-        a: "CPM means Cost Per Mille — the amount a brand pays per 1,000 verified views. If a campaign CPM is ₦1,500 and your video gets 10,000 verified views, you earn ₦15,000. The ViewPay platform fee is 15%, so you receive 85% of the gross CPM.",
+        a: "CPM means Cost Per Mille — the amount a brand pays per 1,000 verified views. If a campaign CPM is ₦1,500 and your video gets 10,000 verified views, you earn ₦15,000. The Viewly platform fee is 15%, so you receive 85% of the gross CPM.",
     },
     {
         q: "How long does it take to receive payment?",
@@ -115,13 +115,13 @@ export default function CreatorGuidePage() {
         <DocPageLayout
             category="Resources"
             title="Creator Guide"
-            subtitle="Everything you need to know about earning Naira from your content on ViewPay Africa — from sign-up to your first payout."
+            subtitle="Everything you need to know about earning Naira from your content on Viewly Africa — from sign-up to your first payout."
             sections={SECTIONS}
         >
             {/* Getting started */}
             <DocSection id="getting-started" title="Getting Started">
                 <p>
-                    ViewPay Africa is Nigeria's first pay-per-view creator monetisation platform. Unlike sponsorship deals or AdSense, you earn based on <strong className="text-app">verified views</strong> — every real human who watches your content on a brand campaign earns you Naira, paid directly to your bank account.
+                    Viewly Africa is Nigeria's first pay-per-view creator monetisation platform. Unlike sponsorship deals or AdSense, you earn based on <strong className="text-app">verified views</strong> — every real human who watches your content on a brand campaign earns you Naira, paid directly to your bank account.
                 </p>
                 <DocCallout accent>
                     <strong>Zero follower minimum.</strong> You don't need a large audience to start. What matters is the quality and reach of your content within each campaign window.
@@ -146,7 +146,7 @@ export default function CreatorGuidePage() {
             {/* How campaigns work */}
             <DocSection id="how-campaigns-work" title="How Campaigns Work">
                 <p>
-                    Brands create campaigns with a brief, a budget, and a CPM rate. Eligible creators browse and apply. Once approved, you post content and ViewPay tracks verified views in real time.
+                    Brands create campaigns with a brief, a budget, and a CPM rate. Eligible creators browse and apply. Once approved, you post content and Viewly tracks verified views in real time.
                 </p>
                 <DocH3>Campaign anatomy</DocH3>
                 <ul className="space-y-2 mt-2">
@@ -165,7 +165,7 @@ export default function CreatorGuidePage() {
                 </ul>
                 <DocH3>Creator share</DocH3>
                 <p>
-                    ViewPay charges brands a 15% platform fee on top of the CPM. Creators receive <strong className="text-app">85% of the gross CPM</strong>. If a brand pays ₦1,600 CPM, you receive ₦1,360 per 1,000 verified views.
+                    Viewly charges brands a 15% platform fee on top of the CPM. Creators receive <strong className="text-app">85% of the gross CPM</strong>. If a brand pays ₦1,600 CPM, you receive ₦1,360 per 1,000 verified views.
                 </p>
             </DocSection>
 
@@ -208,7 +208,7 @@ export default function CreatorGuidePage() {
             {/* View verification */}
             <DocSection id="verification" title="View Verification">
                 <p>
-                    ViewPay Africa uses a proprietary multi-signal verification engine to distinguish real views from bots and artificial traffic. Only verified views are counted toward your earnings.
+                    Viewly Africa uses a proprietary multi-signal verification engine to distinguish real views from bots and artificial traffic. Only verified views are counted toward your earnings.
                 </p>
                 <DocH3>What counts as a verified view</DocH3>
                 <p>A view is verified when our system confirms all of the following:</p>
@@ -245,7 +245,7 @@ export default function CreatorGuidePage() {
                 </p>
                 <DocH3>Supported banks</DocH3>
                 <p>
-                    ViewPay supports all Nigerian commercial and microfinance banks, including GTBank, Access Bank, First Bank, Zenith, UBA, Kuda, OPay, PalmPay, and Moniepoint. Ensure your registered account name matches your identity document to avoid payment delays.
+                    Viewly supports all Nigerian commercial and microfinance banks, including GTBank, Access Bank, First Bank, Zenith, UBA, Kuda, OPay, PalmPay, and Moniepoint. Ensure your registered account name matches your identity document to avoid payment delays.
                 </p>
                 <DocH3>Minimum payout</DocH3>
                 <p>
@@ -253,7 +253,7 @@ export default function CreatorGuidePage() {
                 </p>
                 <DocH3>Tax</DocH3>
                 <p>
-                    ViewPay Africa pays creators gross amounts. Creators are responsible for declaring income and paying any applicable taxes under Nigerian law. We recommend keeping records of all your campaign payouts.
+                    Viewly Africa pays creators gross amounts. Creators are responsible for declaring income and paying any applicable taxes under Nigerian law. We recommend keeping records of all your campaign payouts.
                 </p>
             </DocSection>
 

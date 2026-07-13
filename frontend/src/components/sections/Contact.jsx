@@ -11,9 +11,9 @@ const ROLES = [
 ];
 
 const INFO = [
-    { id: "general", icon: Mail, label: "General", value: "hello@viewpayafrica.com" },
-    { id: "brands", icon: Briefcase, label: "Brands", value: "brands@viewpayafrica.com" },
-    { id: "investors", icon: Building, label: "Investors", value: "invest@viewpayafrica.com" },
+    { id: "general", icon: Mail, label: "General", value: "hello@viewlyafrica.com" },
+    { id: "brands", icon: Briefcase, label: "Brands", value: "brands@viewlyafrica.com" },
+    { id: "investors", icon: Building, label: "Investors", value: "invest@viewlyafrica.com" },
     { id: "hq", icon: MapPin, label: "HQ", value: "Lagos, Nigeria · West Africa" },
 ];
 

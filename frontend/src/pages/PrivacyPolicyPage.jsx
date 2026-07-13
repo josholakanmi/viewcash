@@ -18,13 +18,13 @@ export default function PrivacyPolicyPage() {
         <DocPageLayout
             category="Legal"
             title="Privacy Policy"
-            subtitle="How ViewPay Africa collects, uses, and protects your personal information."
+            subtitle="How Viewly Africa collects, uses, and protects your personal information."
             lastUpdated="1 May 2026"
             sections={SECTIONS}
         >
             <DocSection id="overview" title="1. Overview">
                 <p>
-                    Yosh Digitals Ltd ("ViewPay Africa", "we", "us") operates the ViewPay Africa platform. This Privacy Policy explains how we collect, use, store, and protect personal data when you use our Platform as a creator, brand, or visitor.
+                    Yosh Digitals Ltd ("Viewly Africa", "we", "us") operates the Viewly Africa platform. This Privacy Policy explains how we collect, use, store, and protect personal data when you use our Platform as a creator, brand, or visitor.
                 </p>
                 <p>
                     We comply with the Nigeria Data Protection Act 2023 (NDPA) and its implementing regulations. We take your privacy seriously. We collect only what we need, keep it only as long as necessary, and never sell your personal data.
@@ -157,7 +157,7 @@ export default function PrivacyPolicyPage() {
                     ))}
                 </div>
                 <p className="mt-4">
-                    To exercise any of these rights, email <a href="mailto:privacy@viewpayafrica.com" className="text-accent-app hover:underline underline-offset-2">privacy@viewpayafrica.com</a>. We will respond within 30 days.
+                    To exercise any of these rights, email <a href="mailto:privacy@viewlyafrica.com" className="text-accent-app hover:underline underline-offset-2">privacy@viewlyafrica.com</a>. We will respond within 30 days.
                 </p>
             </DocSection>
 
@@ -175,9 +175,9 @@ export default function PrivacyPolicyPage() {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-app text-app-2">
-                            <tr><td className="py-3 pr-8 font-mono text-xs">viewpay-user</td><td className="py-3 pr-8">Stores logged-in user session</td><td className="py-3">Session</td></tr>
-                            <tr><td className="py-3 pr-8 font-mono text-xs">viewpay-mode</td><td className="py-3 pr-8">Remembers creator/brand mode preference</td><td className="py-3">1 year</td></tr>
-                            <tr><td className="py-3 pr-8 font-mono text-xs">viewpay-theme</td><td className="py-3 pr-8">Remembers dark/light theme preference</td><td className="py-3">1 year</td></tr>
+                            <tr><td className="py-3 pr-8 font-mono text-xs">viewly-user</td><td className="py-3 pr-8">Stores logged-in user session</td><td className="py-3">Session</td></tr>
+                            <tr><td className="py-3 pr-8 font-mono text-xs">viewly-mode</td><td className="py-3 pr-8">Remembers creator/brand mode preference</td><td className="py-3">1 year</td></tr>
+                            <tr><td className="py-3 pr-8 font-mono text-xs">viewly-theme</td><td className="py-3 pr-8">Remembers dark/light theme preference</td><td className="py-3">1 year</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -185,7 +185,7 @@ export default function PrivacyPolicyPage() {
 
             <DocSection id="children" title="9. Minors">
                 <p>
-                    ViewPay Africa allows creators aged 15 and over to register. Creators under 18 must have parental or guardian consent. Brands must be registered businesses with adult authorised representatives. We do not knowingly collect data from children under 15. If we become aware that a user is under 15, their account will be closed and data deleted.
+                    Viewly Africa allows creators aged 15 and over to register. Creators under 18 must have parental or guardian consent. Brands must be registered businesses with adult authorised representatives. We do not knowingly collect data from children under 15. If we become aware that a user is under 15, their account will be closed and data deleted.
                 </p>
             </DocSection>
 
@@ -194,7 +194,7 @@ export default function PrivacyPolicyPage() {
                 <div className="mt-4 p-5 rounded-2xl border border-app bg-surface/60 text-sm space-y-1">
                     <p><strong className="text-app">Data Protection Officer — Yosh Digitals Ltd</strong></p>
                     <p className="text-app-2">Lagos, Nigeria</p>
-                    <p><a href="mailto:privacy@viewpayafrica.com" className="text-accent-app hover:underline underline-offset-2">privacy@viewpayafrica.com</a></p>
+                    <p><a href="mailto:privacy@viewlyafrica.com" className="text-accent-app hover:underline underline-offset-2">privacy@viewlyafrica.com</a></p>
                 </div>
                 <p className="mt-4 text-sm">
                     You also have the right to lodge a complaint with the <strong className="text-app">Nigeria Data Protection Commission (NDPC)</strong> at <a href="https://ndpc.gov.ng" target="_blank" rel="noreferrer" className="text-accent-app hover:underline underline-offset-2">ndpc.gov.ng</a>.

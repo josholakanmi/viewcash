@@ -1,11 +1,11 @@
 /**
- * ViewPay Africa — Campaign Analytics Engine
+ * Viewly Africa — Campaign Analytics Engine
  *
  * Handles per-platform metric definitions, normalization, and scoring.
  * Each platform has different APIs, min watch times, and engagement metrics.
  *
  * In production: each platform section maps to a real API integration.
- * Data flows: Platform API → ViewPay backend → normalized here for display.
+ * Data flows: Platform API → Viewly backend → normalized here for display.
  */
 
 // ── Platform Definitions ──────────────────────────────────────────────────────
@@ -211,9 +211,9 @@ export const PLATFORM_MIN_WATCH_LABELS = {
     facebook:  "3 continuous seconds on a video or Reel",
 };
 
-// ── Normalization: convert raw platform metrics to ViewPay standard ───────────
+// ── Normalization: convert raw platform metrics to Viewly standard ───────────
 /**
- * Normalize any platform's raw API response into a standard ViewPay metric object.
+ * Normalize any platform's raw API response into a standard Viewly metric object.
  * This is the adapter layer between platform APIs and our billing engine.
  */
 export function normalizeMetrics(platform, rawData) {

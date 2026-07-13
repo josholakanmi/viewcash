@@ -6,7 +6,7 @@ import { useAuthModal } from "@/contexts/AuthContext";
 import DocPageLayout, { DocSection, DocH3, DocCallout } from "@/components/DocPageLayout";
 
 const SECTIONS = [
-    { id: "why-viewpay",      label: "Why ViewPay" },
+    { id: "why-viewly",      label: "Why Viewly" },
     { id: "how-it-works",     label: "How It Works" },
     { id: "campaign-brief",   label: "Campaign Brief" },
     { id: "targeting",        label: "Targeting Options" },
@@ -18,8 +18,8 @@ const SECTIONS = [
 
 const HOW_STEPS = [
     { icon: FileText, step: "01", title: "Submit your brief", body: "Fill in the campaign form: brand description, key message, content do's and don'ts, target niche, and budget. Our team reviews and approves within 24 hours." },
-    { icon: Users, step: "02", title: "Creators apply", body: "Eligible creators in your selected niche(s) see your campaign and apply. You can review profiles and approve or reject applicants, or let ViewPay auto-approve." },
-    { icon: Zap, step: "03", title: "Content goes live", body: "Approved creators post campaign content on TikTok, Instagram, YouTube, or X within the campaign window. ViewPay tracks views in real time." },
+    { icon: Users, step: "02", title: "Creators apply", body: "Eligible creators in your selected niche(s) see your campaign and apply. You can review profiles and approve or reject applicants, or let Viewly auto-approve." },
+    { icon: Zap, step: "03", title: "Content goes live", body: "Approved creators post campaign content on TikTok, Instagram, YouTube, or X within the campaign window. Viewly tracks views in real time." },
     { icon: ShieldCheck, step: "04", title: "Views are verified", body: "Our bot-detection and view-authenticity engine filters out fake traffic. You only pay for verified, human views." },
     { icon: BarChart2, step: "05", title: "Campaign report delivered", body: "At the end of the campaign you receive a full report: verified views, CPM actuals, creator breakdown, and platform split." },
 ];
@@ -31,7 +31,7 @@ const FAQS = [
     },
     {
         q: "How many creators will participate in my campaign?",
-        a: "It depends on your niche selection and budget. Most mid-size campaigns (₦500K–₦2M) activate between 30 and 150 creators. ViewPay surfaces campaigns to all eligible creators in the selected niche.",
+        a: "It depends on your niche selection and budget. Most mid-size campaigns (₦500K–₦2M) activate between 30 and 150 creators. Viewly surfaces campaigns to all eligible creators in the selected niche.",
     },
     {
         q: "Can I reject creators who apply?",
@@ -43,7 +43,7 @@ const FAQS = [
     },
     {
         q: "What happens if a creator posts content that breaks guidelines?",
-        a: "Brands can flag non-compliant content within 48 hours of posting. ViewPay reviews the flag and, if upheld, removes the content from the campaign and does not charge for associated views.",
+        a: "Brands can flag non-compliant content within 48 hours of posting. Viewly reviews the flag and, if upheld, removes the content from the campaign and does not charge for associated views.",
     },
     {
         q: "Is there a minimum campaign budget?",
@@ -92,10 +92,10 @@ export default function BrandGuidePage() {
             subtitle="Launch performance campaigns across hundreds of Nigerian creators. Pay only for verified views — no agency fees, no flat retainers."
             sections={SECTIONS}
         >
-            {/* Why ViewPay */}
-            <DocSection id="why-viewpay" title="Why ViewPay Africa">
+            {/* Why Viewly */}
+            <DocSection id="why-viewly" title="Why Viewly Africa">
                 <p>
-                    Traditional influencer marketing charges flat fees regardless of results. ViewPay flips the model: you pay a CPM rate and only for <strong className="text-app">real, verified views</strong> on campaign content — not impressions, not reach estimates, not vanity metrics.
+                    Traditional influencer marketing charges flat fees regardless of results. Viewly flips the model: you pay a CPM rate and only for <strong className="text-app">real, verified views</strong> on campaign content — not impressions, not reach estimates, not vanity metrics.
                 </p>
                 <div className="grid sm:grid-cols-3 gap-4 mt-6">
                     {[
@@ -162,7 +162,7 @@ export default function BrandGuidePage() {
             {/* Targeting */}
             <DocSection id="targeting" title="Targeting Options">
                 <DocH3>Niche targeting</DocH3>
-                <p>Select one or more of ViewPay's 24 creator niches to ensure your campaign is seen by creators whose content naturally reaches your target demographic.</p>
+                <p>Select one or more of Viewly's 24 creator niches to ensure your campaign is seen by creators whose content naturally reaches your target demographic.</p>
                 <DocH3>Platform targeting</DocH3>
                 <p>Restrict campaigns to specific platforms — TikTok only, Instagram + YouTube, Facebook + Instagram, all five, etc. CPM rates are calculated per platform based on market rates.</p>
                 <DocH3>State targeting</DocH3>
@@ -174,7 +174,7 @@ export default function BrandGuidePage() {
             {/* Verification */}
             <DocSection id="verification" title="View Verification">
                 <p>
-                    ViewPay's verification engine ensures you pay only for genuine human views. It runs continuously during the campaign window.
+                    Viewly's verification engine ensures you pay only for genuine human views. It runs continuously during the campaign window.
                 </p>
                 <ul className="space-y-2 mt-4">
                     {[
@@ -201,7 +201,7 @@ export default function BrandGuidePage() {
             <DocSection id="pricing" title="Pricing & Billing">
                 <DocH3>CPM model</DocH3>
                 <p>
-                    You set a CPM (cost per 1,000 verified views) when creating a campaign. ViewPay charges a <strong className="text-app">15% platform fee</strong> on top of the CPM paid to creators. Creators receive 85%.
+                    You set a CPM (cost per 1,000 verified views) when creating a campaign. Viewly charges a <strong className="text-app">15% platform fee</strong> on top of the CPM paid to creators. Creators receive 85%.
                 </p>
                 <DocH3>Billing cycle</DocH3>
                 <p>
@@ -212,7 +212,7 @@ export default function BrandGuidePage() {
                     Bank transfer (NIBSS/NIP), debit card (Naira), and corporate credit. Enterprise clients can be invoiced on net-30 terms.
                 </p>
                 <DocCallout>
-                    Minimum campaign budget: <strong className="text-app">₦150,000</strong>. ViewPay does not charge setup fees or monthly platform fees.
+                    Minimum campaign budget: <strong className="text-app">₦150,000</strong>. Viewly does not charge setup fees or monthly platform fees.
                 </DocCallout>
             </DocSection>
 

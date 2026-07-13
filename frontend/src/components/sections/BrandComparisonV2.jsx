@@ -5,7 +5,7 @@ const ROWS = [
     { id: "meta", name: "Meta Ads", sub: "Facebook · Instagram", cost: "₦23,000+", widthPct: 92, warn: true },
     { id: "google", name: "Google Display", sub: "Banner · Video impressions", cost: "₦19,000+", widthPct: 76, warn: true },
     { id: "influencer", name: "Influencer Flat Fee", sub: "No view guarantee", cost: "₦35,000+", widthPct: 100, warn: true },
-    { id: "viewpay", name: "ViewPay Africa", sub: "Verified views · UGC", cost: "₦684 – ₦6,840", widthPct: 14, warn: false },
+    { id: "viewly", name: "Viewly Africa", sub: "Verified views · UGC", cost: "₦684 – ₦6,840", widthPct: 14, warn: false },
 ];
 
 const BULLETS = [
@@ -33,7 +33,7 @@ export default function BrandComparisonV2() {
                         </h2>
                         <p className="mt-5 text-app-2 leading-relaxed max-w-md">
                             Meta and Google charge ₦23,000–₦41,000 per 1,000 impressions —
-                            most scrolled past in 0.4 seconds. ViewPay delivers verified,
+                            most scrolled past in 0.4 seconds. Viewly delivers verified,
                             engaged views from creators who actually use your product.
                         </p>
 

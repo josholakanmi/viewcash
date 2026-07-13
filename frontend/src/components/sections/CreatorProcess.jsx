@@ -19,7 +19,7 @@ const STEPS = [
         icon: Video,
         title: "Post your video",
         days: "DAY 2-3",
-        body: "Create content. Post publicly on TikTok / Instagram / YouTube / X. Submit the link via ViewPay. No follower minimum, no gatekeeping.",
+        body: "Create content. Post publicly on TikTok / Instagram / YouTube / X. Submit the link via Viewly. No follower minimum, no gatekeeping.",
     },
     {
         id: "03",

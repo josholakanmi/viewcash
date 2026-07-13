@@ -11,7 +11,7 @@ export default function ContactPage() {
                     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-app">
                         <Sparkles className="h-3.5 w-3.5 text-accent-app" />
                         <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-app">
-                            Contact ViewPay Africa
+                            Contact Viewly Africa
                         </span>
                     </div>
                     <CityTime />

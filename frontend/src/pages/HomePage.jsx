@@ -2,6 +2,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useMode } from "../contexts/ModeContext";
 import AigocyHero from "../components/sections/AigocyHero";
 import PartnerMarquee from "../components/sections/PartnerMarquee";
+import ViewlyScoreShowcase from "../components/sections/ViewlyScoreShowcase";
+import VerifiedVsFakeReach from "../components/sections/VerifiedVsFakeReach";
+import DashboardPreview from "../components/sections/DashboardPreview";
 import EarningsCalculatorV2 from "../components/sections/EarningsCalculatorV2";
 import CreatorProcess from "../components/sections/CreatorProcess";
 import BrandServices from "../components/sections/BrandServices";
@@ -28,7 +31,17 @@ export default function HomePage() {
                         : "Earn from campaigns by these Nigerian brands"
                 }
             />
+
+            {/* PRD v2.0 — the Viewly Score is the "growth engine" */}
+            <ViewlyScoreShowcase />
+
+            {/* PRD v2.0 — Verified vs Fake reach comparison */}
+            <VerifiedVsFakeReach />
+
             <EarningsCalculatorV2 />
+
+            {/* PRD v2.0 — Dashboard-grade UI preview */}
+            <DashboardPreview />
 
             {/* Mode-specific deep section */}
             <AnimatePresence mode="wait">

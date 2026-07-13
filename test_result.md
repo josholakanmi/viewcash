@@ -101,3 +101,112 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: |
+  Iteration 3 (this session): "redesign the creator and brand homepage in this repository, add gif
+  files in the hero banner for both creator and brand homepage, use the PRD document attached
+  for more information"
+
+  User choices during clarification:
+  1. Full rebrand ViewPay → Viewly Africa (align with PRD v2.0 "analytics-first repositioning")
+  2. Redesign entire homepage
+  3. Free stock GIFs from Giphy/Tenor + contextual Unsplash imagery
+  4. Keep current "Get Paid. Every View. In Naira." messaging with GIF visuals added
+  5. Add all PRD-mentioned sections (Viewly Score badge, Verified vs Fake reach, dashboard preview)
+
+frontend:
+  - task: "Global rebrand ViewPay → Viewly Africa"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/**"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Ran sed replacement across all frontend src+public files. Updated ViewPay→Viewly, VIEWPAY→VIEWLY, viewpayafrica.com→viewlyafrica.com, and localStorage keys viewpay-* → viewly-*. 118 matches → 0 remaining. Header/Footer/Auth modal/dashboards all show 'Viewly Africa'."
+  - task: "Hero redesign with GIF/animated media panel (both modes)"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components/sections/HeroMediaPanel.jsx, AigocyHero.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Created HeroMediaPanel with layered animated visuals: (1) contextual primary image from Unsplash with Ken-Burns animation, (2) themed gradient/vignette overlays, (3) animated CSS scan-line, (4) small Giphy .gif corner insert as 'Recording/Feed live' widget, (5) three floating dashboard badges (Score/Payout/Verified for creator; Bot-audit/CPM/ROI for brand) that overflow the panel for depth. Hero grid restructured to 7/5 column split. Ken Burns and scanline keyframes added to index.css."
+  - task: "New PRD section — ViewlyScoreShowcase (Growth Engine)"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components/sections/ViewlyScoreShowcase.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Mode-aware section (01) built. Creator headline 'What's your Viewly Score?' · Brand 'Vet any creator with one number.' Includes animated SVG ring at 87 score, 3 metric breakdown bars, 3 stat cards, and dual CTA. Applies Aigocy signature (01)/03 markers, editorial serif accent word."
+  - task: "New PRD section — VerifiedVsFakeReach comparison"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components/sections/VerifiedVsFakeReach.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Section (02) side-by-side comparison. Left: 'Raw platform count' in red with 5 negative items and inflated 1.24M. Right: 'Viewly Verified' with 5 positive items and 508k. Below: animated bar strip visualising the gap (41% real). Mode-aware headline: 'Never buy fake reach again' (brand) / 'Prove your audience is real' (creator)."
+  - task: "New PRD section — DashboardPreview (dashboard-grade UI)"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components/sections/DashboardPreview.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Section (03) full dashboard mock with browser chrome, sidebar, 3 KPI cards, animated sparkline (SVG polyline pathLength), by-platform bar chart, 3-row campaign table with status dots, and recent verified clip card. Mode-aware — Creator KPIs (views/earnings/score) vs Brand KPIs (creators/CPM/reach). CTA links to /creator-dashboard or /brand-dashboard."
+  - task: "HomePage wires new sections"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/pages/HomePage.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Order: Hero → PartnerMarquee → ViewlyScoreShowcase → VerifiedVsFakeReach → EarningsCalculatorV2 → DashboardPreview → mode-specific (CreatorProcess or BrandServices+BrandProcess+BrandComparisonV2) → Testimonials → FinalCTAV2. Compiles cleanly, no lint errors."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 3
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Hero redesign with GIF/animated media panel (both modes)"
+    - "New PRD section — ViewlyScoreShowcase (Growth Engine)"
+    - "New PRD section — VerifiedVsFakeReach comparison"
+    - "New PRD section — DashboardPreview (dashboard-grade UI)"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+    - agent: "main"
+      message: |
+        Iteration 3 delivered a homepage rebrand + redesign per Viewly Africa PRD v2.0.
+        Completed:
+          • Global ViewPay → Viewly Africa rebrand across all frontend files (118 matches → 0).
+          • Hero: split 7/5 layout, added HeroMediaPanel with Unsplash contextual image + Ken-Burns
+            animation + Giphy corner GIF insert + animated scanline + 3 floating dashboard badges.
+          • Three new PRD-driven sections: ViewlyScoreShowcase (growth engine), VerifiedVsFakeReach
+            (fake-reach comparison), DashboardPreview (dashboard-grade UI).
+        All sections are mode-aware (creator/brand switch instantly). No backend changes.
+        Frontend compiles cleanly, no console errors observed in screenshots.

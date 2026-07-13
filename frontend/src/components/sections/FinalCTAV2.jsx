@@ -21,8 +21,8 @@ export default function FinalCTAV2() {
         : "Your next video could earn you";
     const accent = isBrand ? "200,000 Nigerians." : "₦205,000.";
     const body = isBrand
-        ? "The brands who win on ViewPay don't have the biggest budgets — they have the clearest briefs. Start your campaign today."
-        : "The creators who win on ViewPay aren't the biggest — they're the most consistent. Start today.";
+        ? "The brands who win on Viewly don't have the biggest budgets — they have the clearest briefs. Start your campaign today."
+        : "The creators who win on Viewly aren't the biggest — they're the most consistent. Start today.";
     const primary = isBrand ? "Launch a Campaign" : "Start Earning for Free";
     const secondary = isBrand ? "Talk to Sales" : "I'm a Brand";
 

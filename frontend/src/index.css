@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ============================================
-   VIEWPAY AFRICA — DUAL-MODE DESIGN TOKENS
+   VIEWLY AFRICA — DUAL-MODE DESIGN TOKENS
    • Creator mode (default): dark deep-green + acid-lime
    • Brand mode: cream + deep-green + burnt-amber
    ============================================ */
@@ -501,6 +501,21 @@
         0% { background-position: -200% 0; }
         100% { background-position: 200% 0; }
     }
+
+    @keyframes heroken {
+        0%   { transform: scale(1.02) translate3d(0, 0, 0); }
+        50%  { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+        100% { transform: scale(1.02) translate3d(0, 0, 0); }
+    }
+    .animate-heroken { animation: heroken 18s ease-in-out infinite; will-change: transform; }
+
+    @keyframes scanline {
+        0%   { transform: translateY(-40%); opacity: 0; }
+        20%  { opacity: 0.6; }
+        80%  { opacity: 0.5; }
+        100% { transform: translateY(140%); opacity: 0; }
+    }
+    .animate-scanline { animation: scanline 5.5s ease-in-out infinite; }
 
     /* Custom scrollbar */
     ::-webkit-scrollbar { width: 10px; height: 10px; }

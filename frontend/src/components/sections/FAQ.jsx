@@ -6,7 +6,7 @@ const FAQS = [
     {
         id: "followers",
         q: "Do I need a minimum number of followers?",
-        a: "Zero. ViewPay Africa pays based on how many people actually watch your video — not how many already follow you. Someone with 500 followers whose video gets 200,000 views earns more than someone with 50,000 followers whose video gets 1,000 views.",
+        a: "Zero. Viewly Africa pays based on how many people actually watch your video — not how many already follow you. Someone with 500 followers whose video gets 200,000 views earns more than someone with 50,000 followers whose video gets 1,000 views.",
     },
     {
         id: "verification",
@@ -15,7 +15,7 @@ const FAQS = [
     },
     {
         id: "banks",
-        q: "Which Nigerian banks accept ViewPay Africa payouts?",
+        q: "Which Nigerian banks accept Viewly Africa payouts?",
         a: "All of them — GTB, Access, Zenith, First Bank, UBA, Stanbic, Kuda, OPay, PalmPay, and more. Payouts run through Paystack's direct bank transfer system. If your bank has a Nigerian account number, it works.",
     },
     {

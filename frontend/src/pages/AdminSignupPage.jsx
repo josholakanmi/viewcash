@@ -162,7 +162,7 @@ export default function AdminSignupPage() {
                     <div className="flex items-center gap-2 mb-10">
                         <div className="h-8 w-8 rounded-xl flex items-center justify-center font-black text-xs"
                             style={{ background: "var(--brand-accent)", color: "var(--on-accent)" }}>VP</div>
-                        <span className="font-heading font-bold text-app text-sm tracking-tight">ViewPay Africa</span>
+                        <span className="font-heading font-bold text-app text-sm tracking-tight">Viewly Africa</span>
                     </div>
                     <p className="font-heading text-3xl font-bold text-app leading-tight tracking-tight mb-3">
                         Admin<br />Setup
@@ -192,7 +192,7 @@ export default function AdminSignupPage() {
                         <div className="h-8 w-8 rounded-xl flex items-center justify-center font-black text-xs"
                             style={{ background: "var(--brand-accent)", color: "var(--on-accent)" }}>VP</div>
                         <div>
-                            <p className="font-heading font-bold text-app text-sm">ViewPay Africa</p>
+                            <p className="font-heading font-bold text-app text-sm">Viewly Africa</p>
                             <p className="text-[9px] uppercase tracking-[0.2em] text-app-3 font-bold">Admin Console</p>
                         </div>
                     </div>
@@ -225,7 +225,7 @@ export default function AdminSignupPage() {
                             <div>
                                 <label className={LABEL}>Email Address</label>
                                 <input type="email" value={email} onChange={e => setEmail(e.target.value)}
-                                    placeholder="admin@viewpayafrica.com" required autoComplete="email"
+                                    placeholder="admin@viewlyafrica.com" required autoComplete="email"
                                     className={FIELD} />
                             </div>
                             <div>

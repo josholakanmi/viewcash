@@ -16,7 +16,7 @@ function AboutHeader() {
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-app">
                 <Sparkles className="h-3.5 w-3.5 text-accent-app" />
                 <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-app">
-                    About ViewPay Africa
+                    About Viewly Africa
                 </span>
             </div>
             <CityTime />
@@ -44,7 +44,7 @@ function AboutHero() {
             </div>
             <div className="lg:col-span-4">
                 <p className="text-app-2 leading-relaxed">
-                    ViewPay Africa is what happens when you stop waiting for
+                    Viewly Africa is what happens when you stop waiting for
                     Silicon Valley to solve Africa's creator economy — and build
                     the solution yourself. Nigerian creators have been making
                     viral content for years. The money went everywhere except
@@ -98,7 +98,7 @@ function ParentCompanyStrip() {
             </div>
             <div className="md:col-span-9 text-sm text-app-2 leading-relaxed">
                 Lagos-based digital media and technology company with deep roots
-                in Nigeria's content and brand marketing ecosystem. ViewPay
+                in Nigeria's content and brand marketing ecosystem. Viewly
                 Africa is Yosh Digitals' flagship product venture — built on
                 existing brand relationships, creator networks, and
                 understanding of what Nigerian digital audiences actually

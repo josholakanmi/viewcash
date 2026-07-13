@@ -5,6 +5,7 @@ import ModeSwitch from "../ModeSwitch";
 import HeroHeadline from "./HeroHeadline";
 import HeroSidePanel from "./HeroSidePanel";
 import HeroStats from "./HeroStats";
+import HeroMediaPanel from "./HeroMediaPanel";
 
 const CREATOR_STATS = [
     { id: "cpm", value: 1368, prefix: "₦", label: "Min. per 1K views" },
@@ -53,6 +54,7 @@ const PILL_INITIAL = { opacity: 0, y: 20 };
 const PILL_SHOWN = { opacity: 1, y: 0 };
 const T_PILL = { duration: 0.7, ease: [0.16, 1, 0.3, 1] };
 const T_STATS = { duration: 0.8, delay: 1.0, ease: [0.16, 1, 0.3, 1] };
+const T_MEDIA = { duration: 0.9, delay: 0.5, ease: [0.16, 1, 0.3, 1] };
 
 function AvailabilityPill({ main, sub }) {
     return (
@@ -101,7 +103,7 @@ export default function AigocyHero() {
             id="home"
             data-testid="hero-section"
             data-mode-section={isBrand ? "brand" : "creator"}
-            className="relative pt-32 md:pt-40 pb-20 md:pb-28 overflow-hidden"
+            className="relative pt-32 md:pt-36 pb-20 md:pb-28 overflow-hidden"
         >
             <HeroBackdrop />
 
@@ -119,9 +121,10 @@ export default function AigocyHero() {
                     </div>
                 </motion.div>
 
-                {/* Headline + side panel */}
-                <div className="mt-12 md:mt-16 relative grid lg:grid-cols-12 items-end gap-8">
-                    <div className="lg:col-span-9">
+                {/* Headline + hero media grid */}
+                <div className="mt-10 md:mt-14 grid lg:grid-cols-12 gap-10 items-center">
+                    {/* Left: Editorial headline + sub + CTAs */}
+                    <div className="lg:col-span-7">
                         <HeroHeadline
                             testId="hero-headline"
                             line1={copy.line1}
@@ -129,15 +132,25 @@ export default function AigocyHero() {
                             preWord={copy.preWord}
                             accentWord={copy.accentWord}
                         />
+                        <div className="mt-8 md:mt-10 max-w-xl">
+                            <HeroSidePanel
+                                subhead={copy.subhead}
+                                primaryCta={copy.primary}
+                                secondaryCta={copy.secondary}
+                                mode={isBrand ? "brand" : "creator"}
+                            />
+                        </div>
                     </div>
-                    <div className="lg:col-span-3 lg:pl-8 lg:border-l border-app">
-                        <HeroSidePanel
-                            subhead={copy.subhead}
-                            primaryCta={copy.primary}
-                            secondaryCta={copy.secondary}
-                            mode={isBrand ? "brand" : "creator"}
-                        />
-                    </div>
+
+                    {/* Right: Animated GIF media panel with floating badges */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 24 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={T_MEDIA}
+                        className="lg:col-span-5 relative"
+                    >
+                        <HeroMediaPanel />
+                    </motion.div>
                 </div>
 
                 {/* Mobile mode switch */}

@@ -1,5 +1,5 @@
 /**
- * ViewPay Africa — View Verification Engine
+ * Viewly Africa — View Verification Engine
  *
  * Multi-signal fraud scoring. Each view event is scored 0–100.
  * Score ≥ FRAUD_THRESHOLD → rejected. Score < HUMAN_THRESHOLD → verified.

@@ -20,7 +20,7 @@ export default function RefundPolicyPage() {
         >
             <DocSection id="overview" title="1. Overview">
                 <p>
-                    ViewPay Africa operates on a performance model: brands pay only for verified views, and creators earn only from verified views. This model is designed to be fair by default — you are not charged for outcomes that did not happen.
+                    Viewly Africa operates on a performance model: brands pay only for verified views, and creators earn only from verified views. This model is designed to be fair by default — you are not charged for outcomes that did not happen.
                 </p>
                 <p>
                     This Refund Policy governs the circumstances under which brands may receive a refund of campaign funds, and how creators may dispute payment calculations.
@@ -62,7 +62,7 @@ export default function RefundPolicyPage() {
 
                 <DocH3>View inflation disputes</DocH3>
                 <p>
-                    If ViewPay's review confirms that a creator used artificial means to inflate views, the views from that creator are removed from the campaign count and the associated billing is reversed. Brands are refunded the overbilled amount within 5 business days.
+                    If Viewly's review confirms that a creator used artificial means to inflate views, the views from that creator are removed from the campaign count and the associated billing is reversed. Brands are refunded the overbilled amount within 5 business days.
                 </p>
 
                 <div className="overflow-x-auto mt-6">
@@ -108,7 +108,7 @@ export default function RefundPolicyPage() {
 
                 <DocH3>Dispute timeline</DocH3>
                 <p>
-                    ViewPay will acknowledge a dispute within 2 business days and issue a finding within 7 business days. If the dispute is upheld, corrected payment is made within 5 business days of the finding.
+                    Viewly will acknowledge a dispute within 2 business days and issue a finding within 7 business days. If the dispute is upheld, corrected payment is made within 5 business days of the finding.
                 </p>
             </DocSection>
 
@@ -120,13 +120,13 @@ export default function RefundPolicyPage() {
                     Creator payment adjustments are made via direct bank transfer to the creator's registered Nigerian bank account.
                 </p>
                 <DocCallout>
-                    ViewPay does not issue refunds in cash, crypto, or any method other than the original payment channel or direct bank transfer.
+                    Viewly does not issue refunds in cash, crypto, or any method other than the original payment channel or direct bank transfer.
                 </DocCallout>
             </DocSection>
 
             <DocSection id="exclusions" title="5. Non-Refundable Items">
                 <ul className="list-disc list-inside space-y-2 text-sm mt-2">
-                    <li>The 15% ViewPay platform fee on verified views that were legitimately delivered.</li>
+                    <li>The 15% Viewly platform fee on verified views that were legitimately delivered.</li>
                     <li>Campaign management or setup charges for bespoke enterprise campaigns (where applicable).</li>
                     <li>Any funds forfeited due to confirmed fraud or Terms of Service violations by the requesting party.</li>
                     <li>Unused campaign credit granted as a malfunction remedy (campaign credit cannot be converted to cash).</li>
@@ -136,8 +136,8 @@ export default function RefundPolicyPage() {
             <DocSection id="contact" title="6. Contact">
                 <p>To initiate a refund request or payment dispute:</p>
                 <div className="mt-4 p-5 rounded-2xl border border-app bg-surface/60 text-sm space-y-1">
-                    <p><strong className="text-app">ViewPay Africa Support</strong></p>
-                    <p><a href="mailto:support@viewpayafrica.com" className="text-accent-app hover:underline underline-offset-2">support@viewpayafrica.com</a></p>
+                    <p><strong className="text-app">Viewly Africa Support</strong></p>
+                    <p><a href="mailto:support@viewlyafrica.com" className="text-accent-app hover:underline underline-offset-2">support@viewlyafrica.com</a></p>
                     <p className="text-app-2 text-xs mt-2">Please include your account email, campaign ID, and a brief description of the issue.</p>
                 </div>
             </DocSection>

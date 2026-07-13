@@ -34,7 +34,7 @@ const SIGNALS = [
     {
         icon: ShieldCheck,
         title: "Platform API Cross-Validation",
-        body: "Where platform APIs allow, ViewPay cross-references view counts and engagement signals with raw platform data to verify consistency. Discrepancies between platform-reported and independently tracked views are investigated.",
+        body: "Where platform APIs allow, Viewly cross-references view counts and engagement signals with raw platform data to verify consistency. Discrepancies between platform-reported and independently tracked views are investigated.",
     },
     {
         icon: AlertTriangle,
@@ -48,17 +48,17 @@ export default function VerificationMethodologyPage() {
         <DocPageLayout
             category="Resources"
             title="Verification Methodology"
-            subtitle="How ViewPay Africa distinguishes real, human views from bot traffic — and why it matters for creators and brands alike."
+            subtitle="How Viewly Africa distinguishes real, human views from bot traffic — and why it matters for creators and brands alike."
             lastUpdated="May 2026"
             sections={SECTIONS}
         >
             {/* Overview */}
             <DocSection id="overview" title="Overview">
                 <p>
-                    The core promise of ViewPay Africa is simple: <strong className="text-app">creators get paid for real views, brands pay only for real views</strong>. The verification layer is what makes that promise credible.
+                    The core promise of Viewly Africa is simple: <strong className="text-app">creators get paid for real views, brands pay only for real views</strong>. The verification layer is what makes that promise credible.
                 </p>
                 <p>
-                    View fraud — purchased views, bot loops, view-farming services — is endemic across social media platforms. Platform-reported view counts include varying proportions of non-human traffic. ViewPay runs an independent, proprietary verification engine that processes view signals in real time and produces a <em className="text-app not-italic font-semibold">verified view count</em> separate from the platform's raw count.
+                    View fraud — purchased views, bot loops, view-farming services — is endemic across social media platforms. Platform-reported view counts include varying proportions of non-human traffic. Viewly runs an independent, proprietary verification engine that processes view signals in real time and produces a <em className="text-app not-italic font-semibold">verified view count</em> separate from the platform's raw count.
                 </p>
                 <DocCallout accent>
                     Verified view counts are typically 70–92% of raw platform view counts, depending on platform and content niche. This discount reflects eliminated bot and artificial traffic.
@@ -94,7 +94,7 @@ export default function VerificationMethodologyPage() {
             {/* Detection signals */}
             <DocSection id="signals" title="Detection Signals">
                 <p>
-                    ViewPay's engine processes six categories of signals to score each view. These signals are evaluated simultaneously, and the combined score determines whether a view is verified or rejected.
+                    Viewly's engine processes six categories of signals to score each view. These signals are evaluated simultaneously, and the combined score determines whether a view is verified or rejected.
                 </p>
                 <div className="grid sm:grid-cols-2 gap-4 mt-6">
                     {SIGNALS.map(({ icon: Icon, title, body }) => (
@@ -114,7 +114,7 @@ export default function VerificationMethodologyPage() {
             {/* Platform-specific rules */}
             <DocSection id="platform" title="Platform-Specific Rules">
                 <DocCallout>
-                    Social platforms apply their own view-counting rules before ViewPay receives data. Our verification adds an additional independent layer on top.
+                    Social platforms apply their own view-counting rules before Viewly receives data. Our verification adds an additional independent layer on top.
                 </DocCallout>
 
                 <div className="overflow-x-auto mt-4">
@@ -123,7 +123,7 @@ export default function VerificationMethodologyPage() {
                             <tr className="border-b border-app">
                                 <th className="pb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-app-3 pr-6">Platform</th>
                                 <th className="pb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-app-3 pr-6">Min. watch time (platform rule)</th>
-                                <th className="pb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-app-3">ViewPay additional filter</th>
+                                <th className="pb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-app-3">Viewly additional filter</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-app">
@@ -132,7 +132,7 @@ export default function VerificationMethodologyPage() {
                                 ["Instagram Reels", "3 seconds (Meta standard)", "Cross-checked with engagement velocity for anomalies"],
                                 ["Instagram Feed", "3 seconds", "Slower platform API — 6-hour verification delay applied"],
                                 ["Facebook Reels/Video", "3 seconds continuous play (Meta standard)", "Unique-viewer deduplication via Meta Graph API; reaction velocity analysed"],
-                                ["YouTube Shorts", "Platform applies own filter", "ViewPay applies deduplication across mobile and desktop"],
+                                ["YouTube Shorts", "Platform applies own filter", "Viewly applies deduplication across mobile and desktop"],
                                 ["YouTube (long-form)", "30 seconds", "Watch-time histogram cross-validation where API permits"],
                                 ["X (Twitter)", "2 seconds + 50% in viewport", "View velocity analysis; X data treated as indicative only"],
                             ].map(([platform, minWatch, vpFilter]) => (
@@ -155,17 +155,17 @@ export default function VerificationMethodologyPage() {
                 </p>
                 <DocH3>Brand disputes</DocH3>
                 <p>
-                    Brands may flag suspected view inflation on specific creator submissions within <strong className="text-app">48 hours</strong> of content going live. ViewPay will manually audit the flagged submission and issue a finding within 3 business days. If inflation is confirmed, the creator is removed from the campaign and associated views are deducted.
+                    Brands may flag suspected view inflation on specific creator submissions within <strong className="text-app">48 hours</strong> of content going live. Viewly will manually audit the flagged submission and issue a finding within 3 business days. If inflation is confirmed, the creator is removed from the campaign and associated views are deducted.
                 </p>
                 <DocCallout>
-                    ViewPay's verification decisions are made by algorithm first, human review second. We do not alter verified counts for commercial reasons.
+                    Viewly's verification decisions are made by algorithm first, human review second. We do not alter verified counts for commercial reasons.
                 </DocCallout>
             </DocSection>
 
             {/* Updates */}
             <DocSection id="updates" title="Methodology Updates">
                 <p>
-                    Bot patterns and platform APIs evolve continuously. ViewPay updates its verification engine on a rolling basis. Major methodology changes — those affecting how verified counts are calculated — will be announced in advance and reflected in an updated version of this document.
+                    Bot patterns and platform APIs evolve continuously. Viewly updates its verification engine on a rolling basis. Major methodology changes — those affecting how verified counts are calculated — will be announced in advance and reflected in an updated version of this document.
                 </p>
                 <p>
                     Minor calibration updates (threshold adjustments, new signal sources) are made continuously and do not require notice. These updates only make the system more accurate.

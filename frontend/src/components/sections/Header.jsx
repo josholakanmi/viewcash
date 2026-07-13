@@ -74,7 +74,7 @@ export default function Header() {
                         </div>
                         <div className="leading-none">
                             <div className="font-heading text-app text-base font-extrabold tracking-tight">
-                                ViewPay
+                                Viewly
                             </div>
                             <div className="font-mono text-[9px] text-accent-app tracking-[0.25em] uppercase">
                                 Africa

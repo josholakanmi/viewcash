@@ -311,7 +311,7 @@ export default function BrandDashboard() {
                     <Link to="/" className="flex items-center gap-2">
                         <div className="h-7 w-7 rounded-lg flex items-center justify-center font-black text-[11px]"
                             style={{ background: "var(--brand-accent)", color: "var(--on-accent)" }}>VP</div>
-                        <span className="font-heading font-bold text-app text-sm tracking-tight">ViewPay Africa</span>
+                        <span className="font-heading font-bold text-app text-sm tracking-tight">Viewly Africa</span>
                     </Link>
                     {mobile && <button onClick={() => setSidebarOpen(false)} className="text-app-3 hover:text-app transition-colors"><X className="h-5 w-5" /></button>}
                 </div>
@@ -435,7 +435,7 @@ export default function BrandDashboard() {
                                     </h3>
                                     <div className="divide-y divide-app">
                                         <ChecklistItem done label="Submit brand application" />
-                                        <ChecklistItem done={approved} label="Account review by ViewPay team (under 24 hours)" />
+                                        <ChecklistItem done={approved} label="Account review by Viewly team (under 24 hours)" />
                                         <ChecklistItem done={false} label="Fund your campaign budget (minimum ₦150,000)" />
                                         <ChecklistItem done={false} label="Create your first campaign" />
                                         <ChecklistItem done={false} label="Go live and track real-time verified views" />
@@ -444,7 +444,7 @@ export default function BrandDashboard() {
 
                                 <div className="grid lg:grid-cols-2 gap-4">
                                     <div className="bg-surface border border-app rounded-2xl p-5">
-                                        <h3 className="font-heading font-bold text-app text-sm mb-4">How ViewPay Works</h3>
+                                        <h3 className="font-heading font-bold text-app text-sm mb-4">How Viewly Works</h3>
                                         <div className="space-y-4">
                                             {[
                                                 { n: "01", title: "Create a Campaign", desc: "Set your budget, niche targeting, and content brief. Minimum ₦150,000." },
@@ -555,7 +555,7 @@ export default function BrandDashboard() {
                                         Verified vs Raw Views
                                     </h3>
                                     <p className="text-app-2 text-sm mb-4">
-                                        ViewPay's verification layer filters out bot traffic, repeated views from the same device, and views below minimum watch-time thresholds. Verified view counts are typically <strong className="text-app">70–92%</strong> of raw platform counts. You are billed only for verified views — raw counts are shown for reference.
+                                        Viewly's verification layer filters out bot traffic, repeated views from the same device, and views below minimum watch-time thresholds. Verified view counts are typically <strong className="text-app">70–92%</strong> of raw platform counts. You are billed only for verified views — raw counts are shown for reference.
                                     </p>
                                     <div className="grid sm:grid-cols-3 gap-3">
                                         {[
@@ -622,7 +622,7 @@ export default function BrandDashboard() {
 
                                 <div className="bg-surface border border-app rounded-2xl p-5 space-y-2 text-sm text-app-2">
                                     <p className="text-app font-semibold text-xs uppercase tracking-[0.12em]">Creator compliance</p>
-                                    <p>If a creator's content doesn't match your brief or violates ARCON guidelines, you can flag it within <strong className="text-app">48 hours</strong> of posting. Flagged content is reviewed by ViewPay and removed from verified view counts if confirmed non-compliant.</p>
+                                    <p>If a creator's content doesn't match your brief or violates ARCON guidelines, you can flag it within <strong className="text-app">48 hours</strong> of posting. Flagged content is reviewed by Viewly and removed from verified view counts if confirmed non-compliant.</p>
                                     <p>If you believe a creator is using artificial means to inflate views, raise a dispute through your campaign report within 48 hours.{" "}
                                         <Link to="/legal/refund" className="font-semibold underline underline-offset-2" style={{ color: "var(--brand-accent)" }}>
                                             View Refund Policy →
@@ -665,7 +665,7 @@ export default function BrandDashboard() {
                                             { title: "Escrow model", desc: "Campaign budgets are locked in escrow upon campaign approval and released progressively as verified views are delivered. You are never charged upfront for views that don't happen." },
                                             { title: "Minimum campaign budget", desc: "₦150,000 per campaign. This ensures meaningful reach and campaign viability." },
                                             { title: "Unused budget return", desc: "Any budget not consumed by the end of a campaign is returned to your account within 5 business days of campaign closure — automatically, no request needed." },
-                                            { title: "Platform fee", desc: "ViewPay charges a 15% platform fee on verified views delivered. This covers creator matching, view verification, and fraud prevention." },
+                                            { title: "Platform fee", desc: "Viewly charges a 15% platform fee on verified views delivered. This covers creator matching, view verification, and fraud prevention." },
                                         ].map(b => (
                                             <div key={b.title} className="p-3.5 rounded-xl border border-app">
                                                 <p className="text-app font-semibold text-xs">{b.title}</p>
@@ -686,7 +686,7 @@ export default function BrandDashboard() {
                                         <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0" style={{ color: "var(--brand-accent)" }} />Corporate debit/credit card</div>
                                         <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0" style={{ color: "var(--brand-accent)" }} />Invoice terms for enterprise clients</div>
                                     </div>
-                                    <p className="text-app-3 text-xs">Refunds are issued to the original payment method. ViewPay does not issue refunds in cash or crypto.</p>
+                                    <p className="text-app-3 text-xs">Refunds are issued to the original payment method. Viewly does not issue refunds in cash or crypto.</p>
                                 </div>
 
                                 <div className="bg-surface border border-app rounded-2xl p-5">

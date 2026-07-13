@@ -233,7 +233,7 @@ function AdminFormModal({ existing, onClose, onSave }) {
                         <div>
                             <label className="text-app-3 text-[10px] uppercase tracking-[0.18em] font-bold block mb-1">Email Address</label>
                             <input value={email} onChange={e => setEmail(e.target.value)} type="email"
-                                placeholder="name@viewpayafrica.com" disabled={isEdit}
+                                placeholder="name@viewlyafrica.com" disabled={isEdit}
                                 className="w-full h-10 rounded-xl border border-app bg-surface text-app text-sm placeholder-app-3 outline-none focus:border-accent-app px-3 disabled:opacity-50" />
                         </div>
                         <div>
@@ -1248,7 +1248,7 @@ export default function AdminDashboard() {
                         <div className="h-7 w-7 rounded-lg flex items-center justify-center font-black text-[11px]"
                             style={{ background:"var(--brand-accent)", color:"var(--on-accent)" }}>VP</div>
                         <div>
-                            <p className="font-heading font-bold text-app text-sm tracking-tight">ViewPay Africa</p>
+                            <p className="font-heading font-bold text-app text-sm tracking-tight">Viewly Africa</p>
                             <p className="text-[9px] uppercase tracking-[0.2em] text-app-3 font-bold">Admin Console</p>
                         </div>
                     </div>

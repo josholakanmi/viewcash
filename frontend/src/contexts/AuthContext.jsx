@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useCallback, useMemo } from "react
 
 const AuthContext = createContext(null);
 
-const USER_KEY = "viewpay-user";
+const USER_KEY = "viewly-user";
 
 function readUser() {
     try {

@@ -29,7 +29,7 @@ async function checkCreatorDuplicates({ email, phone, firstName, lastName, dob }
     ]);
     if (!emailOk)    return { field: "email",    message: "An account with this email already exists. Please log in." };
     if (!phoneOk)    return { field: "phone",    message: "An account with this phone number already exists." };
-    if (!identityOk) return { field: "identity", message: "Previous account detected — a ViewPay account matching your name and date of birth already exists. Please log in instead." };
+    if (!identityOk) return { field: "identity", message: "Previous account detected — a Viewly account matching your name and date of birth already exists. Please log in instead." };
     return null;
 }
 
@@ -92,7 +92,7 @@ function validateCreatorStep(step, form, isGoogle = false) {
         if (!form.phone.trim())      e.phone = "Phone number is required";
         else if (form.phone.length < 11) e.phone = "Phone number must be exactly 11 digits";
         if (!form.dob) e.dob = "Date of birth is required";
-        else if (getAge(form.dob) < 15) e.dob = "You must be at least 15 years old to join ViewPay";
+        else if (getAge(form.dob) < 15) e.dob = "You must be at least 15 years old to join Viewly";
     }
     if (step === 1) {
         if (!form.state) e.state = "State of residence is required";
@@ -461,7 +461,7 @@ function WelcomeView({ onLogin, onSignup }) {
             <div>
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-ui-input border border-app mb-5">
                     <Sparkles className="h-3.5 w-3.5 text-accent-app" />
-                    <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-accent-app">Join ViewPay Africa</span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-accent-app">Join Viewly Africa</span>
                 </div>
                 <h2 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tighter text-app leading-[1.05]">
                     Let's build the{" "}
@@ -623,7 +623,7 @@ function LoginView({ onBack, onSignup, onSuccess, signupSuccessMsg = "" }) {
                 <ArrowLeft className="h-4 w-4" /> Back
             </button>
             <h3 className="font-heading text-2xl font-bold tracking-tight text-app mb-1">Welcome back</h3>
-            <p className="text-app-2 text-sm mb-5">Log in to your ViewPay account.</p>
+            <p className="text-app-2 text-sm mb-5">Log in to your Viewly account.</p>
 
             {/* Signup success banner */}
             {signupSuccessMsg && (
@@ -1249,7 +1249,7 @@ function CreatorSignupView({ onBack, onSuccess, prefillEmail = "", googleData = 
                     <motion.div key="cs2" variants={SLIDE} initial="hidden" animate="visible" exit="exit" className="grid gap-4">
                         <div className="rounded-xl bg-app-2/30 border border-app p-3.5">
                             <p className="text-app-3 text-xs leading-relaxed">
-                                Create a strong password for your ViewPay account. You'll use this together with your email to log in.
+                                Create a strong password for your Viewly account. You'll use this together with your email to log in.
                             </p>
                         </div>
                         <FieldWrap label="Password" error={errors.password}>
@@ -1536,7 +1536,7 @@ export default function AuthModal() {
                                 <div className="h-6 w-6 rounded-lg bg-accent-app flex items-center justify-center">
                                     <span className="text-on-accent font-black text-[10px]">VP</span>
                                 </div>
-                                <span className="font-heading font-bold text-app text-sm tracking-tight">ViewPay Africa</span>
+                                <span className="font-heading font-bold text-app text-sm tracking-tight">Viewly Africa</span>
                             </div>
                             <button onClick={handleRequestClose}
                                 className="h-8 w-8 rounded-full bg-app-2/40 hover:bg-app-2/40 flex items-center justify-center text-app-3 hover:text-app transition-all"

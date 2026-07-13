@@ -140,7 +140,7 @@ export default function CreatorDashboard() {
                     <Link to="/" className="flex items-center gap-2">
                         <div className="h-7 w-7 rounded-lg flex items-center justify-center font-black text-[11px]"
                             style={{ background: "var(--brand-accent)", color: "var(--on-accent)" }}>VP</div>
-                        <span className="font-heading font-bold text-app text-sm tracking-tight">ViewPay Africa</span>
+                        <span className="font-heading font-bold text-app text-sm tracking-tight">Viewly Africa</span>
                     </Link>
                     {mobile && <button onClick={() => setSidebarOpen(false)} className="text-app-3 hover:text-app transition-colors"><X className="h-5 w-5" /></button>}
                 </div>
@@ -234,7 +234,7 @@ export default function CreatorDashboard() {
                                     <h2 className="font-heading text-2xl font-bold text-app tracking-tight">
                                         Welcome back{displayName ? `, ${displayName.split(" ")[0]}` : ""}
                                     </h2>
-                                    <p className="text-app-2 text-sm mt-0.5">Here's how your ViewPay account is doing.</p>
+                                    <p className="text-app-2 text-sm mt-0.5">Here's how your Viewly account is doing.</p>
                                 </div>
 
                                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -379,7 +379,7 @@ export default function CreatorDashboard() {
                                     <div className="grid sm:grid-cols-3 gap-3 mb-5">
                                         {[
                                             { label: "Your Share", value: "85%", desc: "Of the campaign CPM rate", highlight: true },
-                                            { label: "Platform Fee", value: "15%", desc: "ViewPay service fee" },
+                                            { label: "Platform Fee", value: "15%", desc: "Viewly service fee" },
                                             { label: "Payout Timeline", value: "48 hrs", desc: "After each campaign cycle closes" },
                                         ].map(s => (
                                             <div key={s.label} className="p-4 rounded-xl border border-app text-center">
@@ -428,7 +428,7 @@ export default function CreatorDashboard() {
                                         <div className="flex items-start gap-2.5 text-xs text-app-2">
                                             <AlertCircle className="h-3.5 w-3.5 mt-0.5 flex-shrink-0 text-app-3" />
                                             <p>
-                                                <strong className="text-app">Tax responsibility:</strong> You are solely responsible for any applicable income tax on earnings received. ViewPay does not withhold tax on creator payouts.
+                                                <strong className="text-app">Tax responsibility:</strong> You are solely responsible for any applicable income tax on earnings received. Viewly does not withhold tax on creator payouts.
                                             </p>
                                         </div>
                                     </div>
@@ -446,7 +446,7 @@ export default function CreatorDashboard() {
 
                                 {linkedCount < 5 && (
                                     <InfoBanner>
-                                        <strong className="text-app">Connect all 5 platforms</strong> to unlock significantly more campaign matches. ViewPay has <strong className="text-app">no follower minimum</strong> — any account size qualifies.
+                                        <strong className="text-app">Connect all 5 platforms</strong> to unlock significantly more campaign matches. Viewly has <strong className="text-app">no follower minimum</strong> — any account size qualifies.
                                     </InfoBanner>
                                 )}
 
@@ -498,7 +498,7 @@ export default function CreatorDashboard() {
                                         <ShieldCheck className="h-4 w-4" style={{ color: "var(--brand-accent)" }} />
                                         About view verification
                                     </p>
-                                    <p className="text-app-2 text-sm">ViewPay cross-validates your social platform view counts against multiple signals to filter out bots and invalid traffic. Your verified view count is typically <strong className="text-app">8–30% lower</strong> than the raw platform count — this is expected and explained in detail in our methodology.</p>
+                                    <p className="text-app-2 text-sm">Viewly cross-validates your social platform view counts against multiple signals to filter out bots and invalid traffic. Your verified view count is typically <strong className="text-app">8–30% lower</strong> than the raw platform count — this is expected and explained in detail in our methodology.</p>
                                     <Link to="/resources/verification" className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: "var(--brand-accent)" }}>
                                         Read Verification Methodology <ExternalLink className="h-3 w-3" />
                                     </Link>
