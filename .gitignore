@@ -8,3 +8,9 @@ backend/.env
 .env.production.local
 *.log
 .DS_Store
+.env.*
+*.env
+credentials.json
+*.pem
+*.key
+.credentials
